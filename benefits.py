@@ -22,6 +22,7 @@ import os
 import re
 import time
 from datetime import date
+from urllib.parse import unquote
 
 import requests
 
@@ -30,13 +31,14 @@ import crawler
 API = "https://api.odcloud.kr/api/gov24/v3"
 PER_PAGE = 1000
 MAX_PAGES = 30           # 3만 건 상한 (지금 약 1만 건)
-# 지자체·교육청으로 보이는 소관기관 이름 (중앙부처는 '부·처·청·위원회', 공공기관은 '공단·재단' 등으로 끝난다)
+# 소관기관유형이 비었을 때만 쓰는 이름 판별: 지자체·교육청은 '…시·도·군·구·교육청'으로 끝난다.
+# '서울지방고용노동청'(중앙부처 지방청)·'서울주택도시공사'(공공기관)처럼 지역명으로 시작만 하는 곳은 지자체가 아니다
 _LOCAL_RE = re.compile(r"(특별시|광역시|특별자치시|특별자치도|[가-힣]도|[가-힣]시|[가-힣]군|[가-힣]구|교육청)$")
-_LOCAL_HEAD = re.compile(r"^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)")
 
 
 def api_key() -> str:
-    return os.environ.get("DATA_GO_KR_KEY", "").strip()
+    """공공데이터포털은 Encoding 키(%2B 등)와 Decoding 키를 함께 준다. requests 가 다시 인코딩하므로 한 번 풀어 둔다."""
+    return unquote(os.environ.get("DATA_GO_KR_KEY", "").strip())
 
 
 def _get_all(path: str, session: requests.Session, delay: float, key: str) -> list[dict]:
@@ -85,36 +87,42 @@ def _int(v) -> int | None:
         return None
 
 
-def is_local(org: str) -> bool:
-    org = (org or "").strip()
-    return bool(_LOCAL_RE.search(org) or _LOCAL_HEAD.match(org))
+def is_local(org: str, org_type: str = "") -> bool:
+    """지자체·교육청 혜택인가. API 의 소관기관유형이 있으면 그것을, 없으면 기관 이름 끝 글자를 본다."""
+    t = (org_type or "").strip()
+    if t:
+        return any(x in t for x in ("지방", "지자체", "교육청"))
+    return bool(_LOCAL_RE.search((org or "").strip()))
 
 
-def region_ok(org: str, regions: list[str]) -> bool:
-    """중앙부처·공공기관 혜택은 통과. 지자체·교육청 혜택은 regions 의 지역일 때만."""
-    org = (org or "").strip()
-    if not is_local(org):
+def region_ok(org: str, regions: list[str], org_type: str = "") -> bool:
+    """중앙부처·공공기관 혜택은 통과. 지자체·교육청 혜택은 regions 의 지역(그 광역 단위 포함)일 때만.
+    regions 예: ['경기도 광명시'] → '경기도', '경기도교육청', '경기도 광명시', '광명시'(광역명 없이 한 단어일 때만) 통과."""
+    org = " ".join((org or "").split())
+    if not is_local(org, org_type):
         return True
     for r in regions:
-        r = r.strip()
-        if not r:
+        parts = str(r).split()
+        if not parts:
             continue
-        last = r.split()[-1]
-        # '서울특별시', '서울특별시교육청', '서울특별시 동대문구', '동대문구'
-        if org in (r, last) or org == r + "교육청" or org.replace(" ", "") == r.replace(" ", ""):
+        top, last = parts[0], parts[-1]
+        ok = {" ".join(parts), top, top + "교육청", top + " 교육청"}
+        if org in ok or org.replace(" ", "") in {x.replace(" ", "") for x in ok}:
+            return True
+        if len(parts) > 1 and org == last:   # 광역명 없이 '광명시'만 적힌 경우. '중구'처럼 여러 곳에 있는 이름도 이때만 맞는다
             return True
     return False
 
 
 def age_ok(cond: dict | None, age: int | None) -> bool:
+    """age 는 생일 전 만 나이. 생일 뒤 나이(age+1)까지 둘 중 하나라도 범위에 들면 통과 (생일 경계에서 빠지지 않게)."""
     if age is None or not cond:
         return True
     lo, hi = _int(cond.get("JA0110")), _int(cond.get("JA0111"))
-    if lo is not None and age < lo:
-        return False
-    if hi is not None and hi > 0 and age > hi:
-        return False
-    return True
+    for a in (age, age + 1):
+        if (lo is None or a >= lo) and (hi is None or hi <= 0 or a <= hi):
+            return True
+    return False
 
 
 def crawl_gov24(src: dict, session: requests.Session, delay: float) -> list[dict]:
@@ -138,15 +146,19 @@ def crawl_gov24(src: dict, session: requests.Session, delay: float) -> list[dict
             continue
         if "개인" not in (s.get("사용자구분") or "개인") and "가구" not in (s.get("사용자구분") or ""):
             continue
-        if not region_ok(s.get("소관기관명", ""), regions):
+        if not region_ok(s.get("소관기관명", ""), regions, s.get("소관기관유형", "")):
             continue
         if not age_ok(conds.get(sid), age):
             continue
         whole = " ".join(str(s.get(k) or "") for k in ("서비스명", "서비스목적요약", "지원대상", "서비스분야")).lower()
         if inc and not any(crawler.kw_in(k, whole) for k in inc):
             continue
-        head = (name + " " + str(s.get("지원대상") or "")).lower()
-        if any(crawler.kw_in(k, head) for k in exc):
+        # 제외어는 서비스명에 걸면 뺀다. 지원대상 칸은 '장애·보훈 대상자 우대' 같은 가점 문구가 흔해서,
+        # 서비스명에 포함어(청년·대학생 등)가 없을 때만 본다
+        low = name.lower()
+        if any(crawler.kw_in(k, low) for k in exc):
+            continue
+        if not any(crawler.kw_in(k, low) for k in inc) and any(crawler.kw_in(k, str(s.get("지원대상") or "").lower()) for k in exc):
             continue
         deadline_txt = crawler.clean(s.get("신청기한") or "")
         changed = (s.get("수정일시") or s.get("등록일시") or "")[:8]

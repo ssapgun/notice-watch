@@ -59,7 +59,8 @@ def manual_items(cfg: dict) -> list[dict]:
         out.append({"id": "m" + hashlib.md5(key.encode()).hexdigest()[:10], "grp": m.get("group") or grp.get(m.get("source"), "기타"),
                     "source": m.get("source", ""), "date": m.get("date", ""), "title": m["title"], "url": m.get("url", ""),
                     "change": "", "kind": "manual", "found_at": m.get("added", ""), "is_read": 0,
-                    "summary": [m["note"]] if m.get("note") else [], "title_ko": None, "sum_mode": "", "sum_state": "manual"})
+                    "summary": [m["note"]] if m.get("note") else [], "title_ko": None, "sum_mode": "", "sum_state": "manual",
+                    "deadline": m.get("deadline", "")})
     return out
 
 
@@ -166,6 +167,9 @@ def main() -> int:
         "calendar": calendar_payload(cfg, events),
         "highlight": {k: v for k, v in (cfg.get("highlight") or {}).items() if k in ("keywords", "exclude", "alert")},
         "status": store.sources(),
+        # 내 PC(local_sync)에서 읽는 대상과 대상별 마지막 동기화 시각 (상태표에 '아직 확인 전' 대신 보여 준다)
+        "web_skip": {n: max([m.get("added", "") for m in cfg.get("manual_items") or [] if m.get("source") == n] or [""])
+                     for n in cfg.get("web_skip") or []},
         "items": items,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -111,7 +111,7 @@ exams:
   category: 공모전
   status: 미발표
   url: https://www.theteams.kr/activities/page/331951/lc
-  note: 대학생 부문(휴학생 가능, 4인 이하 팀). 2026년 접수 6/22~9/4.
+  note: 대학생 부문(휴학생 가능, 4인 이하 팀). 2026년 접수 6/22~9/4. 2025년은 7/7~9/19(연장), 발표 10/2 (https://event.buildingsmart.or.kr/Awards/2025).
 - name: 스마트건설 창업 아이디어 공모전 (한국건설기술연구원)
   category: 공모전
   status: 미발표
@@ -190,6 +190,7 @@ exams:
 - name: 제21회 건설사업관리(CM) 표어 온라인 공모전 (한국CM협회)
   category: 공모전
   status: 접수 중
+  until: '2026-11-13'
   url: https://www.cmak.or.kr/board/news_association/11552
   note: 접수 2026.10.12~11.13, 발표 11/30. 대상 제한 없음, CM 질 향상 주제 20자 이내 1인 3개. 최우수 상품권 20만 원.
 - name: 전국 대학생 CM·시공 경진대회 (무영CM)
@@ -267,11 +268,6 @@ exams:
   status: 참고(지난 일정)
   url: https://linkareer.com/activity/327404
   note: 2026 접수 ~8/18 (링커리어 기준 주최 '주식회사 엠듀'). Autodesk 공식 주관 여부는 확인 못 함.
-- name: BIM AWARDS (빌딩스마트협회) 학생부문
-  category: 공모전
-  status: 참고(지난 일정)
-  url: https://event.buildingsmart.or.kr/Awards/2025
-  note: 2025 기준 접수 7/7~9/19(연장), 발표 10/2. 기존 'BIM AWARDS 2027' 카드와 같은 대회.
 - name: 대한토목학회 토목구조물 모형 경진대회
   category: 공모전
   status: 미발표
@@ -395,6 +391,7 @@ exams:
 - name: 삼성 청년 SW·AI 아카데미 (SSAFY) 17기
   category: 교육 프로그램
   status: 접수 중
+  until: '2026-11-09'
   url: https://linkareer.com/activity/359338
   note: 접수 2026.10.26~11.9, 29세 이하 미취업 청년(졸업자·졸업예정자), 전공 무관. 적성진단 11/14(비전공)·11/21(전공)은 커뮤니티 자료라 공식 공고로 확인할 것. 재학 중이면 대상이 아닐 수 있다. 일정 탭에 마감일 넣어 둠.
 - name: 삼성물산 협력사 건설·안전관리자 양성과정
@@ -2421,37 +2418,37 @@ manual_items:
 - source: 대한토목학회 공지
   title: 2026년도 학회상(저술상-학위논문상) 접수안내
   date: '2026-11-04'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56530&sfield=>xt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56530&sfield=&gtxt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 공지
   title: KSCE 2026 CONVENTION 기간 동안 사무국 이전 안내
   date: '2026-10-20'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56508&sfield=>xt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56508&sfield=&gtxt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 공지
   title: KSCE 2026 CONVENTION 건설 2050 미래비전원 특별프로그램 참여 요청의 건
   date: '2026-10-13'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56491&sfield=>xt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56491&sfield=&gtxt=&gbn=6&bcat=&ctop=MN0048&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 대외기관 행사·교육
   title: '[국제학술대회] 제10회 Structural Engineers World Congress(SEWC 2027) 안내'
   date: '2026-11-05'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56545&sfield=>xt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56545&sfield=&gtxt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 대외기관 행사·교육
   title: '[기상청 · 기상레이더센터] 2026 국가 기상레이더 활용 국제 워크숍 개최 안내'
   date: '2026-11-04'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56539&sfield=>xt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56539&sfield=&gtxt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 대외기관 행사·교육
   title: '[연세대학교] Yonsei CEE_2026 2nd_FI-RST _ Conference Program and Abstracts'
   date: '2026-11-04'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56535&sfield=>xt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56535&sfield=&gtxt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: 대한토목학회 대외기관 행사·교육
   title: '[한국건설안전학회] 2026 건설산업비전포럼 국내세미나 - AI 시대, 건설안전 확보방안'
   date: '2026-11-03'
-  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56531&sfield=>xt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
+  url: https://www.ksce.or.kr/not/default.asp?page=1&bidx=56531&sfield=&gtxt=&gbn=10&bcat=&ctop=MN0096&htop=MN0031&ptop=&idx=&bgbn=R
   added: '2026-11-08 00:10:55'
 - source: DAAD 한국사무소 소식 (독일 유학 장학)
   title: 2026 독일어의 날
