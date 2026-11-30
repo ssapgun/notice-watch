@@ -1,5 +1,5 @@
 {
- "_설명": "'유학 일정' 탭의 자료(독일·일본만). 손으로 고친다. 날짜는 공식 페이지에 적힌 것만 넣고, 근거(basis)와 확인한 때(checked)를 꼭 적는다. 근거 없는 날짜는 넣지 말고 pending 에 둔다. windows 한 칸은 md(매년 같은 달·일 [시작, 끝], 끝이 시작보다 앞이면 해를 넘김) 또는 iso(지난·올해 실제 날짜 [시작, 끝])를 가진다. iso 가 지났으면 내년 같은 날짜를 '예상'으로 잇는다. approx 는 '대략'(공식이 '5월 하순' 처럼 적은 것). source 는 data.json 의 감시 대상 이름이고, 있으면 그 대상에서 최근 수집된 공지 제목을 함께 보여 준다.",
+ "_설명": "'유학 일정' 탭의 자료(독일·일본·미국). 손으로 고친다. 날짜는 공식 페이지에 적힌 것만 넣고, 근거(basis)와 확인한 때(checked)를 꼭 적는다. 근거 없는 날짜는 넣지 말고 pending 에 둔다. windows 한 칸은 md(매년 같은 달·일 [시작, 끝], 끝이 시작보다 앞이면 해를 넘김) 또는 iso(지난·올해 실제 날짜 [시작, 끝])를 가진다. iso 가 지났으면 내년 같은 날짜를 '예상'으로 잇는다. approx 는 '대략'(공식이 '5월 하순' 처럼 적은 것). source 는 data.json 의 감시 대상 이름이고, 있으면 그 대상에서 최근 수집된 공지 제목을 함께 보여 준다.",
  "checked": "2026-11-09",
  "items": [
   {
@@ -256,6 +256,162 @@
      "approx": true
     }
    ]
+  },
+  {
+   "id": "stanford-cee",
+   "country": "미국",
+   "name": "Stanford CEE 대학원 (MS·PhD)",
+   "kind": "대학원 입시",
+   "url": "https://cee.stanford.edu/academics-admissions/graduate-admissions/application-timeline-deadlines",
+   "basis": "Stanford CEE 'Application Timeline & Deadlines': 'September 15, 2026 CEE Application opens for Fall 2026(→2027 입학)', '11:59pm, December 1, 2026, PST Application deadline for all PhDs. Application deadline for all Master's', 'April 15, 2027 Deadline for admitted students to respond'. 전형료 면제 신청은 마감 10영업일 전. 가을 입학 연 1회. (확인 2026-11-30)",
+   "checked": "2026-11-30",
+   "windows": [
+    {
+     "label": "출원",
+     "iso": [
+      "2026-09-15",
+      "2026-12-01"
+     ],
+     "apply": true
+    },
+    {
+     "label": "합격 응답 마감",
+     "iso": [
+      "2027-04-15",
+      "2027-04-15"
+     ]
+    }
+   ],
+   "source": "Stanford CEE 대학원 지원 일정"
+  },
+  {
+   "id": "berkeley-cee",
+   "country": "미국",
+   "name": "UC Berkeley CEE 대학원 (MS·PhD / MEng)",
+   "kind": "대학원 입시",
+   "url": "https://ce.berkeley.edu/grad/admissions",
+   "basis": "UC Berkeley CEE Graduate Admissions: 'deadline to apply for graduate admissions is December 15, 2026 for MS and PhD applicants. The MEng deadline is January 6, 2027', 'The application becomes available in September', 봄학기 모집 없음, GRE 받지 않음. (확인 2026-11-30)",
+   "checked": "2026-11-30",
+   "windows": [
+    {
+     "label": "원서 열림",
+     "md": [
+      "09-01",
+      "09-30"
+     ],
+     "approx": true
+    },
+    {
+     "label": "MS·PhD 출원 마감",
+     "iso": [
+      "2026-12-15",
+      "2026-12-15"
+     ],
+     "apply": true
+    },
+    {
+     "label": "MEng 출원 마감",
+     "iso": [
+      "2027-01-06",
+      "2027-01-06"
+     ],
+     "apply": true
+    }
+   ],
+   "source": "UC Berkeley CEE 대학원 입시"
+  },
+  {
+   "id": "utaustin-caee",
+   "country": "미국",
+   "name": "UT Austin CAEE 대학원",
+   "kind": "대학원 입시",
+   "url": "https://caee.utexas.edu/academics/graduate/admissions/",
+   "basis": "UT Austin CAEE 'Deadlines for Texas CAEE graduate school applications: Fall/Summer due December 1; Spring due September 1', 최소 GPA 3.0. (확인 2026-11-30)",
+   "checked": "2026-11-30",
+   "windows": [
+    {
+     "label": "가을·여름 입학 출원 마감",
+     "md": [
+      "12-01",
+      "12-01"
+     ],
+     "apply": true
+    },
+    {
+     "label": "봄 입학 출원 마감",
+     "md": [
+      "09-01",
+      "09-01"
+     ],
+     "apply": true
+    }
+   ],
+   "source": "UT Austin CAEE 대학원 입시"
+  },
+  {
+   "id": "uiuc-cee",
+   "country": "미국",
+   "name": "UIUC CEE 대학원",
+   "kind": "대학원 입시",
+   "url": "https://cee.illinois.edu/admissions/graduate/information-deadlines",
+   "basis": "UIUC CEE 'Information & Deadlines': 장학·RA 고려를 원하면 'September 1 for Spring terms, December 1 for Fall terms', 'Final Application Deadlines … Fall Admission: February 15 for International Applicants', 'Spring Admission: October 1 for International Applicants'. (확인 2026-11-30)",
+   "checked": "2026-11-30",
+   "windows": [
+    {
+     "label": "가을 입학 장학 고려 마감",
+     "md": [
+      "12-01",
+      "12-01"
+     ],
+     "apply": true
+    },
+    {
+     "label": "가을 입학 최종 마감(유학생)",
+     "md": [
+      "02-15",
+      "02-15"
+     ],
+     "apply": true
+    },
+    {
+     "label": "봄 입학 장학 고려 마감",
+     "md": [
+      "09-01",
+      "09-01"
+     ],
+     "apply": true
+    },
+    {
+     "label": "봄 입학 최종 마감(유학생)",
+     "md": [
+      "10-01",
+      "10-01"
+     ],
+     "apply": true
+    }
+   ],
+   "source": "UIUC CEE 대학원 입시·마감"
+  },
+  {
+   "id": "purdue-cce",
+   "country": "미국",
+   "name": "Purdue CCE 대학원",
+   "kind": "대학원 입시",
+   "url": "https://engineering.purdue.edu/CCE/Academics/Graduate/Application-Requirements",
+   "basis": "Purdue Lyles CCE 'Application Requirements': '90% of our students complete their application during the period of October-December for admission the following August. Review of applications for August admission begins December 1.' Duolingo 성적 불인정(학과 영어 요건). 고정 마감이 아니라 12/1부터 심사 시작. (확인 2026-11-30)",
+   "checked": "2026-11-30",
+   "windows": [
+    {
+     "label": "권장 출원 기간 (12/1 심사 시작)",
+     "md": [
+      "10-01",
+      "12-01"
+     ],
+     "approx": true,
+     "apply": true
+    }
+   ],
+   "source": "Purdue CCE 대학원 지원 요건"
   }
  ],
  "pending": [
@@ -286,6 +442,19 @@
    "url": "https://www.eng.hokudai.ac.jp/graduate/examinfo/",
    "note": "2027년 4월 입학 모집요강이 공개됐고, 博士人材フェローシップ 모집요강은 10월 28일 공개됐다고 적혀 있다. 출원 기간은 모집요강에서 확인할 것.",
    "source": "홋카이도대 공학원 입시정보"
+  },
+  {
+   "country": "미국",
+   "name": "Georgia Tech CEE 대학원",
+   "url": "https://gradapp.gatech.edu/portal/program-info",
+   "note": "학과 FAQ 가 마감일을 적지 않고 대학원 원서 사이트(program-info)로 안내한다. 예전 FAQ 는 가을 12/1·봄 8/1 이었지만 지금 페이지에서는 확인하지 못했다.",
+   "source": "Georgia Tech CEE 대학원 입시 FAQ"
+  },
+  {
+   "country": "미국",
+   "name": "Michigan CEE 대학원 (강구조)",
+   "url": "https://www.engin.umich.edu/admissions-aid/graduate-professional/deadlines/",
+   "note": "학과 사이트가 자동 접속을 막아 공대 대학원 마감표에서 직접 확인할 것."
   }
  ]
 }
