@@ -36,7 +36,8 @@ def main() -> int:
             fresh += [m for m in cfg.get("manual_items") or [] if m.get("source") == name]   # 실패하면 예전 것 유지
             continue
         if r["kind"] == "board":
-            rows = [{"title": it["title"], "date": it["date"], "url": it["url"]} for it in r["items"][:KEEP]]
+            rows = [{"title": it["title"], "date": it["date"], "url": it["url"],
+                     **({"deadline": it["deadline"]} if it.get("deadline") else {})} for it in r["items"][:KEEP]]
         else:   # 페이지 변경 감시 대상: keywords 가 든 줄만 제목으로
             kws = src.get("keywords") or []
             lines = r["lines"]

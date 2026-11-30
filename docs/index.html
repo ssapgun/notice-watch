@@ -1003,6 +1003,14 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
+// web_skip 대상(내 PC local_sync 가 읽는 곳): 마지막 동기화가 3일 넘으면 경고
+function pcSync(name) {
+  const w = DATA && DATA.web_skip;
+  if (!w || !(name in w)) return "";
+  const t = w[name] || "", days = t ? Math.floor((Date.now() - new Date(t.replace(" ", "T") + "+09:00")) / 864e5) : null;
+  const txt = t ? `내 PC 동기화 ${esc(t.slice(5, 16))}` : "내 PC 동기화 기록 없음";
+  return days === null || days > 3 ? `<span class="err">${txt} (3일 넘게 안 돌았다. 집 노트북 local_sync 확인)</span>` : txt;
+}
 const ui = Object.assign({group: "", sub: "", q: "", unread: false, star: false, hl: false}, store.get("ui", {}));
 const setOf = k => { const v = store.get(k, []); return new Set(Array.isArray(v) ? v : []); };   // 저장값이 깨져도(배열이 아니어도) 화면 전체가 멈추지 않게
 const readSet = setOf("read");
@@ -1166,7 +1174,7 @@ function renderSummary() {
   const by = Object.fromEntries(DATA.status.map(s => [s.name, s]));
   $("#srcTable").innerHTML = enabled.map(s => {
     const r = by[s.name] || {};
-    const st = !r.last_checked ? "다음 확인 때 처음 확인" : r.last_error ? `<span class="err">${(r.fail_count || 0) >= 3 ? `<b class="warn">${r.fail_count}회 연속 실패</b> · ` : ""}${esc(r.last_error)}</span>` : "정상";
+    const st = pcSync(s.name) || (!r.last_checked ? "다음 확인 때 처음 확인" : r.last_error ? `<span class="err">${(r.fail_count || 0) >= 3 ? `<b class="warn">${r.fail_count}회 연속 실패</b> · ` : ""}${esc(r.last_error)}</span>` : "정상");
     const url = (s.list_url || s.url || "").replace("{page}", "1").replace("{offset}", "0");
     return `<tr><td>${esc(s.group)}</td><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${s.type === "watch" ? "페이지 변경" : s.type === "gov24" ? "공개 API" : "게시판"}</td><td>${short(r.last_ok)}</td><td>${st}</td></tr>`;
   }).join("");
@@ -1823,7 +1831,7 @@ function renderManage() {
   $("#mlist").innerHTML = groups.map(g => `<div class="mgroup"><h3>${esc(g)}</h3>${
     DATA.sources.filter(s => s.group === g).map(s => {
       const r = st[s.name] || {}, on = s.enabled !== false;
-      const state = !r.last_checked ? "아직 확인 전" : r.last_error ? `<span class="err">${(r.fail_count || 0) >= 3 ? `${r.fail_count}회 연속 실패 · ` : "오류: "}${esc(r.last_error.slice(0, 80))}</span>` : `정상 ${short(r.last_ok)}`;
+      const state = pcSync(s.name) || (!r.last_checked ? "아직 확인 전" : r.last_error ? `<span class="err">${(r.fail_count || 0) >= 3 ? `${r.fail_count}회 연속 실패 · ` : "오류: "}${esc(r.last_error.slice(0, 80))}</span>` : `정상 ${short(r.last_ok)}`);
       const url = (s.list_url || s.url || "").replace("{page}", "1").replace("{offset}", "0");
       return `<div class="srow ${on ? "" : "off"}" data-name="${esc(s.name)}">
         <label class="switch"><input type="checkbox" data-act="toggle" ${on ? "checked" : ""} aria-label="${esc(s.name)} 켜기"><span></span></label>

@@ -357,6 +357,11 @@ class Store:
                 (it["key"], it.get("tkey")),
             ).fetchone()
             if dup:
+                if it.get("kind") == "gov24":   # 정부 혜택은 해마다 기한·내용이 바뀐다: 같은 혜택이면 최신 값으로 고친다 (읽음 상태는 그대로)
+                    self.db.execute("UPDATE items SET title=?, url=?, date=?, change=?, deadline=? WHERE key=?",
+                                    (it["title"], it["url"], it["date"], it.get("change", ""), it.get("deadline") or None, it["key"]))
+                    self.db.commit()
+                    return False
                 if it.get("deadline"):   # 예전에 모은 글도 목록에서 마감일을 처음 알게 되면 채운다
                     self.db.execute("UPDATE items SET deadline=? WHERE (key=? OR (tkey IS NOT NULL AND tkey=?))"
                                     " AND COALESCE(deadline,'')=''", (it["deadline"], it["key"], it.get("tkey")))
@@ -485,8 +490,13 @@ def robots_allows(url: str, session: requests.Session) -> bool:
 
 
 # ================================================================ 가져오기
-def fetch_static(url: str, session: requests.Session) -> str:
-    r = session.get(url, timeout=25)
+def fetch_static(url: str, session: requests.Session, retry_wait: float = 3.0) -> str:
+    try:
+        r = session.get(url, timeout=25)
+    except (requests.Timeout, requests.ConnectionError):
+        # 해외(GitHub) 서버 → 국내 학교 서버가 가끔 시간 초과. 기다린 뒤(2초 대기 원칙 이상) 한 번만 다시 시도한다
+        time.sleep(retry_wait)
+        r = session.get(url, timeout=25)
     r.raise_for_status()
     if not r.encoding or r.encoding.lower() == "iso-8859-1":
         r.encoding = r.apparent_encoding
@@ -516,6 +526,9 @@ def fetch(url: str, src: dict, session: requests.Session) -> str:
 
 # ================================================================ board
 def build_link(raw_href: str, page_url: str, src: dict) -> str:
+    # html.parser 는 속성 안의 '&gtxt=' 를 '&gt'(>) 문자로 풀어 버린다 (대한토목학회 '&sfield=&gtxt=' → '&sfield=>xt=').
+    # 주소에 날 것의 < > 는 올 수 없으므로 되돌린다
+    raw_href = (raw_href or "").replace(">", "&gt").replace("<", "&lt")
     rx, tpl = src.get("link_regex"), src.get("link_template")
     if rx and tpl:
         m = re.search(rx, raw_href or "")
@@ -952,9 +965,14 @@ def run_crawl(store: Store, cfg: dict, group: str | None = None,
             if src.get("type") == "watch":
                 raw = crawl_watch(src, session)
                 time.sleep(delay)
-            elif src.get("type") == "gov24":   # 정부 공개 API (benefits.py)
+            elif src.get("type") == "gov24":   # 정부 공개 API (benefits.py). 하루 한 번이면 충분하다
+                today = datetime.now().strftime("%Y-%m-%d")
+                stamp = today + "|" + hashlib.md5(json.dumps(src, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
+                if store.get_meta("gov24_day:" + src["name"]) == stamp:   # 설정(지역·나이·키워드)을 바꾸면 같은 날도 다시 받는다
+                    continue
                 import benefits
                 raw = benefits.crawl_gov24(src, session, delay)
+                store.set_meta("gov24_day:" + src["name"], stamp)
             else:
                 raw = crawl_board(src, session, delay, cutoff_date(cfg, src.get("group")), max_pages,
                                   None if first_time else store.has_seen,

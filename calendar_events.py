@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import crawler
@@ -163,9 +163,18 @@ def all_events(store: crawler.Store, cfg: dict, today: date | None = None, sched
 
 
 def undated(cfg: dict) -> list[dict]:
-    return [{"name": ex["name"], "category": ex.get("category", ""), "status": ex.get("status", "미정"),
-             "note": ex.get("note", ""), "url": ex.get("url", "")}
-            for ex in cfg.get("exams") or [] if ex.get("status")]
+    """날짜 없는 카드. until(YYYY-MM-DD)이 지나면 status 를 '참고(지난 일정)'로 바꿔 보여 준다 (config 는 그대로)."""
+    today = datetime.now().strftime("%Y-%m-%d")
+    out = []
+    for ex in cfg.get("exams") or []:
+        if not ex.get("status"):
+            continue
+        st = ex["status"]
+        if ex.get("until") and str(ex["until"]) < today:
+            st = "참고(지난 일정)"
+        out.append({"name": ex["name"], "category": ex.get("category", ""), "status": st,
+                    "note": ex.get("note", ""), "url": ex.get("url", "")})
+    return out
 
 
 # ---------------------------------------------------------------- 구글 캘린더 구독용 .ics
