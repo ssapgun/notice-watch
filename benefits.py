@@ -179,3 +179,68 @@ def crawl_gov24(src: dict, session: requests.Session, delay: float) -> list[dict
             "key": f"gov24|{sid}", "tkey": None, "change": body[:1500], "kind": "gov24",
         })
     return found
+
+
+# ================================================================ 공공기관 채용(잡알리오) — 체험형 인턴·일경험
+# 재정경제부_공공기관 채용정보 조회서비스 (공공데이터포털 15125273, apis.data.go.kr/1051000/recruitment/list).
+# 같은 DATA_GO_KR_KEY 를 쓴다. 진행 중(ongoingYn=Y) 공고를 받아 제목·고용유형으로 거른다.
+ALIO = "https://apis.data.go.kr/1051000/recruitment/list"
+ALIO_ROWS = 100
+ALIO_MAX_PAGES = 20
+
+
+def _ymd8(v) -> str:
+    v = str(v or "")
+    return f"{v[:4]}-{v[4:6]}-{v[6:8]}" if re.fullmatch(r"\d{8}", v) else ""
+
+
+def crawl_alio(src: dict, session: requests.Session, delay: float) -> list[dict]:
+    key = api_key()
+    if not key:
+        raise RuntimeError("DATA_GO_KR_KEY 비밀값이 없다. 저장소 Settings → Secrets → Actions 에 넣을 것")
+    if not crawler.robots_allows(ALIO, session):
+        raise PermissionError(f"robots.txt 가 수집을 막고 있다: {ALIO}")
+    rows: list[dict] = []
+    for page in range(1, ALIO_MAX_PAGES + 1):
+        r = session.get(ALIO, params={"serviceKey": key, "pageNo": page, "numOfRows": ALIO_ROWS,
+                                      "ongoingYn": "Y", "resultType": "json"}, timeout=60)
+        if r.status_code in (401, 403):
+            raise PermissionError(f"인증키가 거절됐다 ({r.status_code}): {r.text[:120]}")
+        r.raise_for_status()
+        d = r.json()
+        if str(d.get("resultCode", "200")) not in ("200", "0", "00"):
+            raise RuntimeError(f"API 오류 {d.get('resultCode')}: {d.get('resultMsg')}")
+        got = [x.get("item", x) if isinstance(x, dict) else {} for x in d.get("result") or []]
+        rows += got
+        time.sleep(delay)
+        if not got or len(rows) >= int(d.get("totalCount") or 0):
+            break
+    inc = [str(k).lower() for k in src.get("include") or []]
+    exc = [str(k).lower() for k in src.get("exclude") or []]
+    out = []
+    for x in rows:
+        sn, ttl = x.get("recrutPblntSn"), crawler.clean(x.get("recrutPbancTtl") or "")
+        if not sn or not ttl:
+            continue
+        inst = crawler.clean(x.get("instNm") or "")
+        text = " ".join([ttl, str(x.get("hireTypeNmLst") or "")]).lower()
+        if inc and not any(crawler.kw_in(k, text) for k in inc):
+            continue
+        if any(crawler.kw_in(k, text) for k in exc):
+            continue
+        body = "\n".join(v for v in (
+            f"기관: {inst}" if inst else "",
+            f"고용 유형: {crawler.clean(x.get('hireTypeNmLst') or '')}",
+            f"채용 인원: {x.get('recrutNope')}" if x.get("recrutNope") else "",
+            f"근무지: {crawler.clean(x.get('workRgnNmLst') or '')}",
+            f"분야(NCS): {crawler.clean(x.get('ncsCdNmLst') or '')}",
+            f"공고 기간: {_ymd8(x.get('pbancBgngYmd'))} ~ {_ymd8(x.get('pbancEndYmd'))}",
+        ) if v and not v.endswith(": "))
+        out.append({
+            "title": f"[{inst}] {ttl}" if inst else ttl,
+            "url": x.get("srcUrl") or f"https://job.alio.go.kr/recruitview.do?idx={sn}",
+            "date": _ymd8(x.get("pbancBgngYmd")),
+            "deadline": _ymd8(x.get("pbancEndYmd")),
+            "key": f"alio|{sn}", "tkey": None, "change": body[:1500], "kind": "gov24",
+        })
+    return out
