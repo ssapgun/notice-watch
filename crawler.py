@@ -195,7 +195,7 @@ def clean_source(raw: dict) -> dict:
         for k in ("content_selector", "remove_selectors", "ignore_regex", "keywords"):
             src.pop(k, None)
     else:
-        keep = ("include", "exclude") if src["type"] in ("gov24", "alio") else ()
+        keep = ("include", "exclude", "require") if src["type"] in ("gov24", "alio") else ()
         for k in ("pages", "page_size", "row_selector", "title_selector", "title_text_selector", "date_selector",
                   "deadline_selector", "remove_in_title", "category_selector", "categories", "link_regex",
                   "link_template", "include", "exclude", "require", "detail_selector"):

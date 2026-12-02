@@ -219,16 +219,20 @@ def crawl_alio(src: dict, session: requests.Session, delay: float) -> list[dict]
             break
     inc = [str(k).lower() for k in src.get("include") or []]
     exc = [str(k).lower() for k in src.get("exclude") or []]
+    req = [str(k).lower() for k in src.get("require") or []]   # 관심 분야: 제목·기관명·NCS 분야 중 하나에 있어야
     out = []
     for x in rows:
         sn, ttl = x.get("recrutPblntSn"), crawler.clean(x.get("recrutPbancTtl") or "")
         if not sn or not ttl:
             continue
         inst = crawler.clean(x.get("instNm") or "")
-        text = " ".join([ttl, str(x.get("hireTypeNmLst") or "")]).lower()
+        text = ttl.lower()   # 고용유형 칸은 한 공고에 여러 유형(기간제+청년인턴)을 함께 적어 기간제 채용이 섞이므로 제목만 본다
         if inc and not any(crawler.kw_in(k, text) for k in inc):
             continue
         if any(crawler.kw_in(k, text) for k in exc):
+            continue
+        field = " ".join([ttl, inst, str(x.get("ncsCdNmLst") or "")]).lower()
+        if req and not any(crawler.kw_in(k, field) for k in req):
             continue
         body = "\n".join(v for v in (
             f"기관: {inst}" if inst else "",
