@@ -2187,6 +2187,11 @@ sources:
   enabled: true
   note: 행정안전부_대한민국 공공서비스(혜택) 정보 공개 API(공공데이터포털 15113968, 보조금24 원본). 인증키는 GitHub Secret DATA_GO_KR_KEY. 웹페이지를 긁지 않고 공개 API 만 부른다. 지자체 혜택은 regions 의 지역만, birth_year 가 있으면 지원조건의 나이(JA0110~JA0111)로 거른다
   url: https://www.gov.kr/portal/rcvfvrSvc/main
+  birth_year: 2000
+  regions:
+  - 경기도 광명시
+  - 경기도 수원시
+  - 경기도 수원시 영통구
   include:
   - 청년
   - 대학생
