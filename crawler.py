@@ -171,8 +171,8 @@ def clean_source(raw: dict) -> dict:
         raise ValueError("이름을 입력해야 한다")
     if not src.get("group"):
         raise ValueError("분류를 입력해야 한다 (예: 일본)")
-    if src["type"] not in ("board", "watch", "gov24"):
-        raise ValueError("방식은 board, watch, gov24 중 하나여야 한다")
+    if src["type"] not in ("board", "watch", "gov24", "alio"):
+        raise ValueError("방식은 board, watch, gov24, alio 중 하나여야 한다")
     url_key = "list_url" if src["type"] == "board" else "url"
     other = "url" if url_key == "list_url" else "list_url"
     if not src.get(url_key) and src.get(other):  # 방식을 바꿨을 때 주소를 옮겨 준다
@@ -195,7 +195,7 @@ def clean_source(raw: dict) -> dict:
         for k in ("content_selector", "remove_selectors", "ignore_regex", "keywords"):
             src.pop(k, None)
     else:
-        keep = ("include", "exclude") if src["type"] == "gov24" else ()
+        keep = ("include", "exclude") if src["type"] in ("gov24", "alio") else ()
         for k in ("pages", "page_size", "row_selector", "title_selector", "title_text_selector", "date_selector",
                   "deadline_selector", "remove_in_title", "category_selector", "categories", "link_regex",
                   "link_template", "include", "exclude", "require", "detail_selector"):
@@ -850,10 +850,10 @@ def test_source(raw: dict, full: bool = False) -> dict:
     src = clean_source(raw)
     session = new_session()
     _robots_cache.clear()
-    if src["type"] == "gov24":   # 공개 API 대상: 화면 미리보기 대신 GitHub 실행 결과로 확인한다
+    if src["type"] in ("gov24", "alio"):   # 공개 API 대상
         try:
             import benefits
-            items = benefits.crawl_gov24(src, session, 0.5)
+            items = (benefits.crawl_alio if src["type"] == "alio" else benefits.crawl_gov24)(src, session, 2)
         except Exception as e:
             return {"ok": False, "error": f"API 를 부르지 못했다: {type(e).__name__}: {e}"[:300]}
         return {"ok": bool(items), "kind": "board", "count": len(items), "warnings": [],
@@ -965,13 +965,13 @@ def run_crawl(store: Store, cfg: dict, group: str | None = None,
             if src.get("type") == "watch":
                 raw = crawl_watch(src, session)
                 time.sleep(delay)
-            elif src.get("type") == "gov24":   # 정부 공개 API (benefits.py). 하루 한 번이면 충분하다
+            elif src.get("type") in ("gov24", "alio"):   # 정부 공개 API (benefits.py). 하루 한 번이면 충분하다
                 today = datetime.now().strftime("%Y-%m-%d")
                 stamp = today + "|" + hashlib.md5(json.dumps(src, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
                 if store.get_meta("gov24_day:" + src["name"]) == stamp:   # 설정(지역·나이·키워드)을 바꾸면 같은 날도 다시 받는다
                     continue
                 import benefits
-                raw = benefits.crawl_gov24(src, session, delay)
+                raw = (benefits.crawl_alio if src["type"] == "alio" else benefits.crawl_gov24)(src, session, delay)
                 store.set_meta("gov24_day:" + src["name"], stamp)
             else:
                 raw = crawl_board(src, session, delay, cutoff_date(cfg, src.get("group")), max_pages,
