@@ -97,10 +97,26 @@ def is_local(org: str, org_type: str = "") -> bool:
     return bool(_LOCAL_RE.search((org or "").strip()))
 
 
+_PROVINCES = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "충청",
+              "전북", "전남", "전라", "경북", "경남", "경상", "제주"]
+
+
+def other_region(org: str, regions: list[str]) -> bool:
+    """'재단법인전남인재평생교육진흥원'·'광주시민장학회'처럼 이름에 다른 광역 지역명이 든 지방 재단·공사인가.
+    이런 곳은 이름 끝이 시·도로 끝나지 않아 지자체 판별을 빠져나간다 (2026-12-02 실데이터)."""
+    name = (org or "").replace(" ", "")
+    mine = {p for r in regions for p in _PROVINCES if str(r).replace(" ", "").startswith(p)}
+    if not mine:   # 거주지를 비우면 전국 혜택만: 지역명이 든 기관은 모두 지역 기관으로 본다
+        return any(p in name for p in _PROVINCES)
+    return any(p in name for p in _PROVINCES if p not in mine) and not any(p in name for p in mine)
+
+
 def region_ok(org: str, regions: list[str], org_type: str = "") -> bool:
     """중앙부처·공공기관 혜택은 통과. 지자체·교육청 혜택은 regions 의 지역(그 광역 단위 포함)일 때만.
     regions 예: ['경기도 광명시'] → '경기도', '경기도교육청', '경기도 광명시', '광명시'(광역명 없이 한 단어일 때만) 통과."""
     org = " ".join((org or "").split())
+    if other_region(org, regions):
+        return False
     if not is_local(org, org_type):
         return True
     for r in regions:
