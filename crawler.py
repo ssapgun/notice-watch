@@ -376,6 +376,16 @@ class Store:
             self.db.commit()
             return True
 
+    def prune_source(self, name: str, keep: set) -> int:
+        """공개 API 대상: 이번에 받은 목록(거르기 뒤)에 없는 예전 항목을 지운다 (거르기를 바꾸면 화면도 그대로 따라오게).
+        별표 친 글은 남긴다."""
+        with self.lock:
+            rows = self.db.execute("SELECT id, key FROM items WHERE source=? AND COALESCE(starred,0)=0", (name,)).fetchall()
+            gone = [r["id"] for r in rows if r["key"] not in keep]
+            self.db.executemany("DELETE FROM items WHERE id=?", [(i,) for i in gone])
+            self.db.commit()
+        return len(gone)
+
     def set_source(self, src: dict, ok: bool, error: str = "", new: int = 0) -> None:
         with self.lock:
             prev = self.db.execute("SELECT last_ok, fail_count FROM sources WHERE name=?", (src["name"],)).fetchone()
@@ -972,6 +982,7 @@ def run_crawl(store: Store, cfg: dict, group: str | None = None,
                     continue
                 import benefits
                 raw = (benefits.crawl_alio if src["type"] == "alio" else benefits.crawl_gov24)(src, session, delay)
+                store.prune_source(src["name"], {it["key"] for it in raw})
                 store.set_meta("gov24_day:" + src["name"], stamp)
             else:
                 raw = crawl_board(src, session, delay, cutoff_date(cfg, src.get("group")), max_pages,
