@@ -2187,6 +2187,11 @@ sources:
   enabled: true
   note: 행정안전부_대한민국 공공서비스(혜택) 정보 공개 API(공공데이터포털 15113968, 보조금24 원본). 인증키는 GitHub Secret DATA_GO_KR_KEY. 웹페이지를 긁지 않고 공개 API 만 부른다. 지자체 혜택은 regions 의 지역만, birth_year 가 있으면 지원조건의 나이(JA0110~JA0111)로 거른다
   url: https://www.gov.kr/portal/rcvfvrSvc/main
+  birth_year: 2000
+  regions:
+  - 경기도 광명시
+  - 경기도 수원시
+  - 경기도 수원시 영통구
   include:
   - 청년
   - 대학생
@@ -2222,11 +2227,19 @@ sources:
   - 한부모
   - 다문화
   - 북한이탈
+  - 중장년
+  - 결혼이민
+  - 유공자
+  - 과원
+  - 귀농
+  - 귀어
+  - 농지
+  - 어선
 - name: 공공기관 체험형 인턴 (잡알리오)
   group: 인턴·일경험
   type: alio
   enabled: true
-  note: 재정경제부_공공기관 채용정보 조회서비스 공개 API(공공데이터포털 15125273, 잡알리오 원본). 진행 중 공고 중 제목·고용유형에 체험형·인턴·일경험이 든 것. 채용형(정규직 전환형)은 뺀다. 인증키는 GitHub Secret DATA_GO_KR_KEY(보조금24와 같은 키, 이 API 도 활용신청 필요)
+  note: 재정경제부_공공기관 채용정보 조회서비스 공개 API(공공데이터포털 15125273, 잡알리오 원본). 진행 중 공고 중 제목에 체험형·인턴·일경험이 든 것. 채용형(정규직 전환형)·병원 전공의는 뺀다. 관심 분야(건설·AI·봉사, 2026-12-02 사용자)는 require 로 제목·기관명·NCS 분야에서 거른다. 인증키는 GitHub Secret DATA_GO_KR_KEY(보조금24와 같은 키, 이 API 도 활용신청 필요)
   url: https://job.alio.go.kr/recruit.do
   include:
   - 체험형
@@ -2234,6 +2247,29 @@ sources:
   - 일경험
   exclude:
   - 채용형
+  - 전공의
+  - 레지던트
+  - 수련의
+  - 치과
+  - 시니어
+  require:
+  - 건설
+  - 건축
+  - 토목
+  - 국토
+  - 도로
+  - 철도
+  - 주택
+  - 정보통신
+  - 정보기술
+  - 소프트웨어
+  - 데이터
+  - 인공지능
+  - AI
+  - 디지털
+  - 사회복지
+  - 봉사
+  - 자원봉사
 topics:
 - name: 채용·취업
   groups:

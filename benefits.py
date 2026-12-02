@@ -88,10 +88,12 @@ def _int(v) -> int | None:
 
 
 def is_local(org: str, org_type: str = "") -> bool:
-    """지자체·교육청 혜택인가. API 의 소관기관유형이 있으면 그것을, 없으면 기관 이름 끝 글자를 본다."""
+    """지자체·교육청 혜택인가. 소관기관유형에 지방·자치·교육청이 있거나, 기관 이름이 시·도·군·구·교육청으로 끝나면.
+    (2026-12-02 실데이터: 소관기관유형 값이 이 단어들을 쓰지 않아 '경기도 포천시' 같은 지자체가 전국 혜택으로 새어 나왔다.
+    그래서 이름 판별을 함께 쓴다. '서울지방고용노동청'처럼 '…청'은 이름 판별에 걸리지 않는다)"""
     t = (org_type or "").strip()
-    if t:
-        return any(x in t for x in ("지방", "지자체", "교육청"))
+    if any(x in t for x in ("지방자치", "지자체", "자치단체", "교육청", "광역", "기초")):
+        return True
     return bool(_LOCAL_RE.search((org or "").strip()))
 
 
@@ -217,16 +219,20 @@ def crawl_alio(src: dict, session: requests.Session, delay: float) -> list[dict]
             break
     inc = [str(k).lower() for k in src.get("include") or []]
     exc = [str(k).lower() for k in src.get("exclude") or []]
+    req = [str(k).lower() for k in src.get("require") or []]   # 관심 분야: 제목·기관명·NCS 분야 중 하나에 있어야
     out = []
     for x in rows:
         sn, ttl = x.get("recrutPblntSn"), crawler.clean(x.get("recrutPbancTtl") or "")
         if not sn or not ttl:
             continue
         inst = crawler.clean(x.get("instNm") or "")
-        text = " ".join([ttl, str(x.get("hireTypeNmLst") or "")]).lower()
+        text = ttl.lower()   # 고용유형 칸은 한 공고에 여러 유형(기간제+청년인턴)을 함께 적어 기간제 채용이 섞이므로 제목만 본다
         if inc and not any(crawler.kw_in(k, text) for k in inc):
             continue
         if any(crawler.kw_in(k, text) for k in exc):
+            continue
+        field = " ".join([ttl, inst, str(x.get("ncsCdNmLst") or "")]).lower()
+        if req and not any(crawler.kw_in(k, field) for k in req):
             continue
         body = "\n".join(v for v in (
             f"기관: {inst}" if inst else "",
