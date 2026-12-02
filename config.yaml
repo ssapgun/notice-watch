@@ -2270,6 +2270,79 @@ sources:
   - 사회복지
   - 봉사
   - 자원봉사
+- name: 관정이종환교육재단 장학생 선발
+  group: 해외
+  sub: 유학장학
+  type: board
+  enabled: true
+  note: 관정재단 공식 '장학생 선발일정' 게시판(ikef.or.kr). 국외유학 장학(대학원)은 해마다 4~5월 선발일정 공고. robots.txt 는 주석뿐이라 막지 않는다(2026-12-02 확인). 포스닥·중국 유학은 뺀다. 국내 학부 장학은 평점 3.8/4.3 이상 조건이 있다(대학 공지 기준)
+  list_url: https://www.ikef.or.kr/page.php?id=%2Fkj%2Fscholar_schedule&page={page}
+  pages: 1
+  row_selector: table.ui.untracking tbody > tr
+  title_selector: a
+  exclude:
+  - 포스닥
+  - postdoc
+  - Postdoc
+  - 박사후
+  - 중국
+- name: 국립국제교육원 공지 (국비유학·정부초청 장학)
+  group: 해외
+  sub: 유학장학
+  type: board
+  enabled: true
+  note: 교육부 국립국제교육원 공지(niied.go.kr). 국비유학생(일반) 선발, 일본 문부과학성 장학, 한일 교류 등. robots.txt 는 Googlebot 만 게시판을 막고 그 밖(*)은 허용한다(2026-12-02 확인). 외국인 유학생(GKS)·TOPIK·채용·다른 나라 정부초청은 뺀다
+  list_url: https://www.niied.go.kr/web/main/nid/niied_board/list
+  pages: 1
+  row_selector: ul.board-list > li
+  title_selector: a.tit
+  include:
+  - 국비유학
+  - 일본
+  - 독일
+  - 미국
+  - 문부과학성
+  - 한일
+  exclude:
+  - TOPIK
+  - 토픽
+  - 한국어능력
+  - 채용
+  - 어학보조교사
+  - 교원
+  - GKS
+  - 외국인 유학생
+- name: 한미교육위원단 풀브라이트 공지
+  group: 해외
+  sub: 유학장학
+  type: board
+  enabled: true
+  note: Fulbright Korea 공지(fulbright.or.kr). 미국 대학원 장학(Graduate Study Program, 이공계 첨단분야 포함) 선발 공고. robots.txt 는 /wp-admin/ 만 막는다(2026-12-02 확인). 채용·튜터링은 뺀다
+  list_url: https://www.fulbright.or.kr/
+  pages: 1
+  row_selector: div > article
+  title_selector: h3 a
+  include:
+  - 장학
+  - Graduate
+  - 대학원
+  exclude:
+  - 채용
+  - 튜터링
+- name: 수원시장학재단 공지
+  group: 외부장학
+  type: board
+  enabled: true
+  note: 수원시장학재단 공지(suwon4u.or.kr). 대학 장학생은 해마다 상반기(2026년은 3.16~3.26) 선발. 2027년 수원시 영통구 이사 예정(사용자). 거주 기간 조건은 공고에서 확인할 것. robots.txt 허용(2026-12-02 확인). 직원 채용·합격자·수기는 뺀다
+  list_url: https://suwon4u.or.kr/?p=14&page={page}
+  pages: 1
+  row_selector: table.sj_board tbody > tr
+  title_selector: a
+  exclude:
+  - 채용
+  - 합격자
+  - 직원
+  - 수기
 topics:
 - name: 채용·취업
   groups:
