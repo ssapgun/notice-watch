@@ -2548,6 +2548,9 @@ sub_rules:
     keywords:
     - 인턴
   지원 정책:
+  - name: 장학금
+    keywords:
+    - 장학
   - name: 학자금·이자
     keywords:
     - 학자금
