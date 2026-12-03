@@ -121,7 +121,7 @@ FIELD_ORDER = ["name", "group", "sub", "type", "enabled", "note", "list_url", "u
                "row_selector", "title_selector", "title_text_selector", "date_selector", "deadline_selector",
                "remove_in_title", "category_selector", "categories", "link_regex", "link_template",
                "detail_selector", "content_selector", "remove_selectors", "ignore_regex", "keywords",
-               "include", "exclude", "require", "render", "wait_selector", "birth_year", "regions"]
+               "include", "exclude", "require", "render", "wait_selector", "birth_year", "regions", "max_age_months"]
 LIST_FIELDS = {"categories", "keywords", "include", "exclude", "require", "remove_selectors", "regions"}
 _config_lock = threading.Lock()
 
@@ -155,6 +155,11 @@ def clean_source(raw: dict) -> dict:
                 raise ValueError("페이지 수는 1~10 사이 숫자여야 한다")
         elif k == "enabled":
             v = bool(v)
+        elif k == "max_age_months":
+            try:
+                v = max(0, min(60, int(v))) if v not in ("", None) else None
+            except (TypeError, ValueError):
+                raise ValueError("max_age_months 는 개월 수 숫자여야 한다 (0 이면 제한 없음)")
         elif k == "birth_year":
             try:
                 v = int(v) if v not in ("", None) else None
@@ -222,7 +227,7 @@ def clean_source(raw: dict) -> dict:
     return {k: src[k] for k in FIELD_ORDER if k in src}
 
 
-KEEP_ON_EDIT = ("page_size", "render", "wait_selector", "deadline_selector", "birth_year", "regions")   # 화면 폼에 없는 값: 수정해도 지우지 않는다
+KEEP_ON_EDIT = ("page_size", "render", "wait_selector", "deadline_selector", "birth_year", "regions", "max_age_months")   # 화면 폼에 없는 값: 수정해도 지우지 않는다
 
 
 def upsert_source(raw: dict, old_name: str | None) -> dict:
@@ -698,9 +703,10 @@ def visible_filter(cfg: dict, hidden_topics: set[str] | None = None):
 
     def ok(it: dict) -> bool:
         g = it.get("grp") or it.get("group")
-        if g not in cut_cache:
-            cut_cache[g] = cutoff_date(cfg, g)
-        cutoff = cut_cache[g]
+        ck = (g, it.get("source"))
+        if ck not in cut_cache:
+            cut_cache[ck] = cutoff_date(cfg, g, by_name.get(it.get("source")))
+        cutoff = cut_cache[ck]
         if cutoff and it.get("date") and it["date"] < cutoff:   # 보관 기간보다 오래된 글
             return False
         if hidden and hidden & set(topic_hits(it, topics)):
@@ -717,11 +723,14 @@ def page_url(src: dict, i: int) -> str:
     return src["list_url"].replace("{page}", str(i)).replace("{offset}", str((i - 1) * int(src.get("page_size", 10))))
 
 
-def cutoff_date(cfg: dict, group: str | None = None) -> str:
+def cutoff_date(cfg: dict, group: str | None = None, src: dict | None = None) -> str:
     """보관 기간(개월) 전 날짜 'YYYY-MM-DD'. 0 이면 '' (제한 없음).
     max_age_months_by_group 에 그 분류가 있으면 그 값, 없으면 max_age_months(기본 8)."""
     by = cfg.get("max_age_months_by_group") or {}
-    months = int((by.get(group) if group in by else cfg.get("max_age_months", 8)) or 0)
+    if src and src.get("max_age_months") is not None:   # 대상별 보관 기간 (예: 해마다 한 번 공고하는 유학 장학은 12개월)
+        months = int(src["max_age_months"] or 0)
+    else:
+        months = int((by.get(group) if group in by else cfg.get("max_age_months", 8)) or 0)
     if months <= 0:
         return ""
     t = datetime.now()
@@ -985,7 +994,7 @@ def run_crawl(store: Store, cfg: dict, group: str | None = None,
                 store.prune_source(src["name"], {it["key"] for it in raw})
                 store.set_meta("gov24_day:" + src["name"], stamp)
             else:
-                raw = crawl_board(src, session, delay, cutoff_date(cfg, src.get("group")), max_pages,
+                raw = crawl_board(src, session, delay, cutoff_date(cfg, src.get("group"), src), max_pages,
                                   None if first_time else store.has_seen,
                                   lambda keys, n=src["name"]: store.mark_seen(n, keys))
         except Exception as e:  # 한 사이트가 실패해도 나머지는 계속

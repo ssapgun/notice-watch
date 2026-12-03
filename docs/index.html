@@ -1893,7 +1893,7 @@ const LIST_KEYS = ["include", "exclude", "require", "keywords", "categories", "r
 const FORM_KEYS = ["name", "group", "sub", "note", "include", "exclude", "require", "detail_selector", "pages", "keywords", "row_selector", "title_selector",
   "title_text_selector", "date_selector", "remove_in_title", "category_selector", "categories", "link_regex",
   "link_template", "content_selector", "remove_selectors", "ignore_regex"];
-const ORDER = ["name","group","sub","type","enabled","note","list_url","url","pages","page_size","row_selector","title_selector","title_text_selector","date_selector","deadline_selector","remove_in_title","category_selector","categories","link_regex","link_template","detail_selector","content_selector","remove_selectors","ignore_regex","keywords","include","exclude","require","render","wait_selector"];
+const ORDER = ["name","group","sub","type","enabled","note","list_url","url","pages","page_size","row_selector","title_selector","title_text_selector","date_selector","deadline_selector","remove_in_title","category_selector","categories","link_regex","link_template","detail_selector","content_selector","remove_selectors","ignore_regex","keywords","include","exclude","require","render","wait_selector","max_age_months"];
 
 function renderManage() {
   $("#manageLock").hidden = ghReady();
@@ -2015,7 +2015,7 @@ $("#kwSrcWord").addEventListener("keydown", e => { if (e.key === "Enter") { e.pr
 function collect() {   // crawler.clean_source 와 같은 검사
   const t = currentType(), src = {name: "", group: "", type: t, enabled: true};
   if (editingOld) { const old = DATA.sources.find(s => s.name === editingOld); if (old) { src.enabled = old.enabled !== false;
-    for (const k of ["page_size", "render", "wait_selector", "deadline_selector"]) if (k in old) src[k] = old[k]; } }   // 폼에 없는 값은 유지
+    for (const k of ["page_size", "render", "wait_selector", "deadline_selector", "max_age_months"]) if (k in old) src[k] = old[k]; } }   // 폼에 없는 값은 유지
   src[t === "board" ? "list_url" : "url"] = form.elements.url.value.trim();
   FORM_KEYS.forEach(k => {
     const el = form.elements[k], box = el && el.closest("[data-for]"); if (!el || (box && box.dataset.for !== t)) return;
