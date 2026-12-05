@@ -1002,6 +1002,7 @@ sources:
   row_selector: li.c-news-teaser__navigation-item
   title_selector: a
   sub: 유학장학
+  max_age_months: 12
 - name: 콘테스트코리아 공모전 (아이디어·건축·창업)
   group: 공모전·대외활동
   type: board
@@ -2273,6 +2274,7 @@ sources:
 - name: 관정이종환교육재단 장학생 선발
   group: 해외
   sub: 유학장학
+  max_age_months: 12
   type: board
   enabled: true
   note: 관정재단 공식 '장학생 선발일정' 게시판(ikef.or.kr). 국외유학 장학(대학원)은 해마다 4~5월 선발일정 공고. robots.txt 는 주석뿐이라 막지 않는다(2026-12-02 확인). 포스닥·중국 유학은 뺀다. 국내 학부 장학은 평점 3.8/4.3 이상 조건이 있다(대학 공지 기준)
@@ -2289,6 +2291,7 @@ sources:
 - name: 국립국제교육원 공지 (국비유학·정부초청 장학)
   group: 해외
   sub: 유학장학
+  max_age_months: 12
   type: board
   enabled: true
   note: 교육부 국립국제교육원 공지(niied.go.kr). 국비유학생(일반) 선발, 일본 문부과학성 장학, 한일 교류 등. robots.txt 는 Googlebot 만 게시판을 막고 그 밖(*)은 허용한다(2026-12-02 확인). 외국인 유학생(GKS)·TOPIK·채용·다른 나라 정부초청은 뺀다
@@ -2315,6 +2318,7 @@ sources:
 - name: 한미교육위원단 풀브라이트 공지
   group: 해외
   sub: 유학장학
+  max_age_months: 12
   type: board
   enabled: true
   note: Fulbright Korea 공지(fulbright.or.kr). 미국 대학원 장학(Graduate Study Program, 이공계 첨단분야 포함) 선발 공고. robots.txt 는 /wp-admin/ 만 막는다(2026-12-02 확인). 채용·튜터링은 뺀다
