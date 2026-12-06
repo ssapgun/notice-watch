@@ -2515,7 +2515,7 @@ sources:
   sub: 김박사넷
   type: board
   enabled: true
-  note: 김박사넷 공개 대학원생 모집 게시판(robots.txt 허용 확인, 2026-12-06). 건축·토목·구조·지반·건설·모듈러·BIM 관련 연구실 모집 공고만 거른다.
+  note: 김박사넷 공개 대학원생 모집 게시판(robots.txt 허용 확인, 2026-12-06). 이용약관(phdkim.net/about/terms, 2026-12-06 확인)에 자동 수집 금지 조항은 없고, 제18조 3항은 회사 저작물의 사전 승낙 없는 '영리목적' 복제·배포를 막는다 → 개인용(비영리)이고 사이트에는 제목·링크와 짧은 발췌만 보여 주므로 해당하지 않는다(원칙 6). 건축·토목·구조·지반·건설·모듈러·BIM 관련 연구실 모집 공고만 거른다.
   list_url: https://phdkim.net/board/graduate-recruiting/list?page={page}
   pages: 2
   row_selector: ul.board-list > li
