@@ -44,6 +44,8 @@ highlight:
   - 해커톤
   - 부트캠프
   - 현장실습
+  - 계절학기
+  - 학점교류
   exclude:
   - 구조조정
   - 조직구조
@@ -189,7 +191,7 @@ exams:
   note: CM/PM 경력직 진로용 민간자격(등록번호 2008-0397, 국가공인 아님). 2026년 제1회는 1차 필기 합격 9/14, 2차 필기 합격·면접 10/26 공고. 응시자격(경력 요건)은 확인하지 않았다. 공지보기 '자격증'·'공모전'의 한국CM협회에서 잡힌다.
 - name: 제21회 건설사업관리(CM) 표어 온라인 공모전 (한국CM협회)
   category: 공모전
-  status: 접수 중
+  status: 참고(지난 일정)
   until: '2026-11-13'
   url: https://www.cmak.or.kr/board/news_association/11552
   note: 접수 2026.10.12~11.13, 발표 11/30. 대상 제한 없음, CM 질 향상 주제 20자 이내 1인 3개. 최우수 상품권 20만 원.
@@ -215,7 +217,7 @@ exams:
   note: PF·투자개발(PPP)·계약·공정·원가 실습. 시행사·PM 이직용. 25기 기준 접수 2025.11.24~12.28, 교육 2025.12.29~2026.1.23. 26기 공고는 아직 확인 못 함(협회 사이트는 자바스크립트라 자동 확인 불가, 위비티·콘테스트코리아에서 '해외건설' 제목으로 잡는다).
 - name: 건설산업교육원 스마트 건설산업 전문인력 양성과정 42기
   category: 교육 프로그램
-  status: 접수 중
+  status: 참고(지난 일정)
   url: https://educon.or.kr/edu/edu_1/schedule_6.php
   note: 국토부 국비무료(건축·토목), 10주 300시간 주중 09~18시. 42기 교육 2026.12.23~2027.2.26, 접수 마감 12/3(목). 41기는 2026.6.24~8.26(접수 마감 6/4). 일정 탭에 마감일 넣어 둠.
 - name: 포스코이앤씨 도시혁신스쿨
@@ -390,7 +392,7 @@ exams:
   note: 건축 현장 봉사. 개인은 '자원봉사 일정/신청' 달력에서 신청(3~11월 화~토). 대학생 봉사단 '볼보 뉴홈 빌더즈' 2기는 2026.8.28~9.9 모집, 30명, 11월 발대.
 - name: 삼성 청년 SW·AI 아카데미 (SSAFY) 17기
   category: 교육 프로그램
-  status: 접수 중
+  status: 참고(지난 일정)
   until: '2026-11-09'
   url: https://linkareer.com/activity/359338
   note: 접수 2026.10.26~11.9, 29세 이하 미취업 청년(졸업자·졸업예정자), 전공 무관. 적성진단 11/14(비전공)·11/21(전공)은 커뮤니티 자료라 공식 공고로 확인할 것. 재학 중이면 대상이 아닐 수 있다. 일정 탭에 마감일 넣어 둠.
@@ -752,11 +754,17 @@ sources:
 - name: 교토대 도시사회공학전공 대학원입시
   group: 해외
   sub: 일본
-  type: watch
+  type: board
   enabled: true
-  note: 교토대 도시사회공학전공 — ジオマネジメント工学, ジオフロントシステム工学, 耐震基礎(防災研究所) (교토대 건축학전공은 기초·지반 연구실이 없어 교체)
-  url: https://www.um.t.kyoto-u.ac.jp/ja/admission/exam
-  content_selector: '#content'
+  note: 교토대 도시사회공학전공 — ジオマネジメント工学, ジオフロントシステム工学, 耐震基礎(防災研究所). 입시 회차별 안내 목록을 게시판으로 수집한다.
+  list_url: https://www.um.t.kyoto-u.ac.jp/ja/admission/exam
+  pages: 1
+  row_selector: '#content-core ul > li'
+  title_selector: a
+  include:
+  - 入試
+  - 大学院
+  - 募集
 - name: 도호쿠대 공학연구과 석사 입시
   group: 해외
   sub: 일본
@@ -805,11 +813,20 @@ sources:
 - name: 홋카이도대 공학원 입시정보
   group: 해외
   sub: 일본
-  type: watch
+  type: board
   enabled: true
-  note: 홋카이도대 — 환경필드공학전공 지반물성학 연구실
-  url: https://www.eng.hokudai.ac.jp/graduate/examinfo/
-  content_selector: div.common_section
+  note: 홋카이도대 — 환경필드공학전공 지반물성학 연구실. 입시정보 목록을 게시판으로 수집한다.
+  list_url: https://www.eng.hokudai.ac.jp/graduate/examinfo/
+  pages: 1
+  row_selector: ul.icon_list.circle > li
+  title_selector: a
+  include:
+  - 募集
+  - 入試
+  - 要項
+  - フェローシップ
+  - 研究生
+  - 出願
 - name: 도쿄과학대 건축학계 입학안내
   group: 해외
   sub: 일본
@@ -880,10 +897,10 @@ sources:
   group: 해외
   sub: 독일
   type: watch
-  enabled: false
+  enabled: true
   url: https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8967/
   content_selector: '#content'
-  note: GitHub 서버 접속을 403으로 막아 자동 확인을 껐다. 바로가기로 직접 볼 것
+  note: GitHub 서버 접속이 403으로 막혀 web_skip 에 두고 집 노트북(local_sync)에서 확인한다.
 - name: Stanford CEE 대학원 지원 일정
   group: 해외
   sub: 미국
@@ -1323,8 +1340,8 @@ sources:
 - name: 스마트건설 창업 아이디어 공모전 (국토부·건설연)
   group: 공모전·대외활동
   type: watch
-  enabled: true
-  note: 2026은 3/23~5/1 접수. 접수 일정 문구가 바뀌면(2027 공고) 알린다.
+  enabled: false
+  note: 2026은 3/23~5/1 접수. 접수 일정 문구가 바뀌면(2027 공고) 알린다. [2026-12-06 SSL 오류(TLSV1_ALERT_INTERNAL_ERROR) 반복으로 자동 확인 중지. 일정 탭 카드 및 위비티·콘테스트코리아에서 확인]
   url: https://www.smartconst-idea.com/sub_0201.html
   keywords:
   - 접수
@@ -1834,6 +1851,36 @@ sources:
   exclude:
   - 유료
   - 참가비
+  - 부산
+  - 대구
+  - 광주
+  - 대전
+  - 울산
+  - 세종
+  - 강원
+  - 춘천
+  - 원주
+  - 강릉
+  - 충북
+  - 청주
+  - 충남
+  - 천안
+  - 전북
+  - 전주
+  - 전남
+  - 경북
+  - 포항
+  - 경남
+  - 창원
+  - 제주
+  - ACC
+  - 국립아시아문화전당
+  - 어린이
+  - 유치원
+  - 초등
+  - 유기견
+  - 유기묘
+  - 고용·산재보험
   deadline_selector: .date .step-1
 - name: 위비티 봉사활동
   group: 봉사활동
@@ -1852,6 +1899,34 @@ sources:
   - 민주당
   - 국민의힘
   - 정당
+  - 부산
+  - 대구
+  - 광주
+  - 대전
+  - 울산
+  - 세종
+  - 강원
+  - 춘천
+  - 원주
+  - 강릉
+  - 충북
+  - 청주
+  - 충남
+  - 천안
+  - 전북
+  - 전주
+  - 전남
+  - 경북
+  - 포항
+  - 경남
+  - 창원
+  - 제주
+  - ACC
+  - 국립아시아문화전당
+  - 유치원
+  - 유기견
+  - 유기묘
+  - 고용·산재보험
   deadline_selector: div.day
 - name: 큐넷 (국가기술자격 시행계획)
   group: 자격증
@@ -1925,6 +2000,10 @@ sources:
   - 부고
   - 선거
   - 임원
+  - 주문도서
+  - 택배발송
+  - 사무국 이전
+  - 사무국 휴무
 - name: 한국건설관리학회 공지
   group: 학회
   sub: 한국건설관리학회
@@ -2074,6 +2153,10 @@ sources:
   - 부고
   - 선거
   - 임원
+  - 주문도서
+  - 택배발송
+  - 사무국 이전
+  - 사무국 휴무
 - name: 대한토목학회 공지
   group: 학회
   type: board
@@ -2094,6 +2177,7 @@ sources:
   - 학생
   - 학회상
   - 심포지엄
+  sub: 대한토목학회
 - name: 대한토목학회 대외기관 행사·교육
   group: 학회
   type: board
@@ -2122,6 +2206,7 @@ sources:
   - 심의
   - 사업자
   - 채용
+  sub: 대한토목학회
 - name: 한국지반공학회 행사·세미나
   group: 학회
   type: board
@@ -2131,6 +2216,7 @@ sources:
   pages: 1
   row_selector: table.board-table tbody > tr
   title_selector: a
+  sub: 한국지반공학회
 - name: 대한건설협회 공지사항
   group: 외부장학
   type: board
@@ -2321,10 +2407,10 @@ sources:
   max_age_months: 12
   type: board
   enabled: true
-  note: Fulbright Korea 공지(fulbright.or.kr). 미국 대학원 장학(Graduate Study Program, 이공계 첨단분야 포함) 선발 공고. robots.txt 는 /wp-admin/ 만 막는다(2026-12-02 확인). 채용·튜터링은 뺀다
-  list_url: https://www.fulbright.or.kr/
+  note: Fulbright Korea 소식(/kaec/news/). 미국 대학원 장학(Graduate Study Program, 이공계 첨단분야 포함) 선발 공고. robots.txt 는 /wp-admin/ 만 막는다. 채용·튜터링은 뺀다.
+  list_url: https://www.fulbright.or.kr/kaec/news/
   pages: 1
-  row_selector: div > article
+  row_selector: div.blog.columns > article
   title_selector: h3 a
   include:
   - 장학
@@ -2347,6 +2433,107 @@ sources:
   - 합격자
   - 직원
   - 수기
+- name: 일주학술문화재단 공지 (해외박사 장학)
+  group: 해외
+  sub: 유학장학
+  type: board
+  enabled: true
+  note: 태광그룹 일주학술문화재단 공지사항. 해외 우수 대학원 박사과정 장학생(매년 4월경 모집) 공고를 잡는다. 글 링크가 자바스크립트라 목록 페이지로 연결된다.
+  list_url: https://www.iljufoundation.org/html/NewsNoticeFront01.do
+  pages: 1
+  row_selector: table tbody > tr
+  title_selector: a
+  include:
+  - 해외박사
+  - 장학
+  - 선발
+  - 모집
+  max_age_months: 12
+- name: 현대차 정몽구 스칼러십 공지
+  group: 해외
+  sub: 유학장학
+  type: board
+  enabled: true
+  note: 현대차 정몽구 재단 스칼러십 공지사항. 미래산업(이공계)·글로벌 장학생 모집 공고(매년 3~4월경).
+  list_url: https://www.cmkfoundation-scholarship.org/Notice
+  pages: 1
+  row_selector: table.tblList > tr
+  title_selector: a
+  include:
+  - 장학
+  - 모집
+  - 선발
+  - 스칼러십
+  - 글로벌
+  max_age_months: 12
+- name: 한국전산구조공학회 (COSEIK) 학회소식
+  group: 학회
+  sub: 한국전산구조공학회
+  type: board
+  enabled: true
+  note: 전산구조공학·유한요소해석·AI 구조 분야 학회. 기술강습·학술심포지엄·학술대회 공지.
+  list_url: https://www.coseik.or.kr/boards/notice/news/notice/
+  pages: 1
+  row_selector: table.bs_list tbody > tr
+  title_selector: a
+  exclude:
+  - 사무국 부재
+  - 사진게재
+  - 감사인사
+  - 부고
+- name: 한국지진공학회 (EESK) 공지사항
+  group: 학회
+  sub: 한국지진공학회
+  type: board
+  enabled: true
+  note: 내진설계·지진방재 분야 학회. 학술발표회·웨비나 강좌·대학원 모집·연구원 채용 공지.
+  list_url: https://www.eesk.or.kr/boards/notice/board/notice/
+  pages: 1
+  row_selector: table.bs_list tbody > tr
+  title_selector: a
+  exclude:
+  - 임원 선출
+  - 사무국
+  - 부고
+- name: 한국구조물진단유지관리공학회 (KSMI) 공지사항
+  group: 학회
+  sub: 한국구조물진단유지관리공학회
+  type: board
+  enabled: true
+  note: 구조물 안전진단·유지관리·내진·PC·모듈러 위원회 운영 학회. 학술행사·기술인증·공지사항.
+  list_url: https://www.ksmi.or.kr/board/?ncode=a001
+  pages: 1
+  row_selector: table.table.table-striped tbody > tr
+  title_selector: a
+  exclude:
+  - 목차_엑셀
+  - 임원 당선
+  - 사무국
+  - 부고
+- name: 김박사넷 대학원생 모집
+  group: 국내 대학원
+  sub: 김박사넷
+  type: board
+  enabled: true
+  note: 김박사넷 공개 대학원생 모집 게시판(robots.txt 허용 확인, 2026-12-06). 건축·토목·구조·지반·건설·모듈러·BIM 관련 연구실 모집 공고만 거른다.
+  list_url: https://phdkim.net/board/graduate-recruiting/list?page={page}
+  pages: 2
+  row_selector: ul.board-list > li
+  title_selector: a.item-title
+  include:
+  - 건축
+  - 토목
+  - 구조
+  - 지반
+  - 건설
+  - 모듈러
+  - 내진
+  - 콘크리트
+  - BIM
+  - 스마트건설
+  - 도시
+  - 인프라
+  - 환경공학
 topics:
 - name: 채용·취업
   groups:
@@ -2505,6 +2692,39 @@ links:
 - name: Michigan CEE 대학원 (강구조)
   url: https://www.engin.umich.edu/admissions-aid/graduate-professional/deadlines/
   note: '학과 사이트가 자동 접속을 403 으로 막아 바로가기만 둔다. 강구조: Jason McCormick 교수(구조공학 실험실 소장, 각형 강관 강구조 시스템) (cee.engin.umich.edu/people/mccormick-jason-p). 마감은 공대 대학원 마감표에서 확인 (근거는 공식 페이지 검색 결과로 확인, 2026-11-24)'
+- name: 산군 (산업의역군) 뉴스DB
+  url: https://www.sankun.com/main/news
+  note: 건설 뉴스·수주·업계 동향(자바스크립트 화면이라 자동 수집하지 않는다). 직접 열어서 볼 것
+- name: 산군뉴스 주간 뉴스레터 구독
+  url: https://page.stibee.com/subscriptions/122931
+  note: 매주 건설업계 핵심 뉴스·채용·리포트 요약
+- name: 김박사넷 연구실별 모집 정보
+  url: https://phdkim.net/gradrecruit/lab/list
+  note: 자바스크립트 목록이라 바로가기로 둔다. 대학원생 모집 게시판은 '국내 대학원 › 김박사넷'에서 자동 확인
+- name: 한국건축구조기술사회 (KSEA) 공지
+  url: https://www.ksea.or.kr/index.php?pCode=sub_notice
+  note: 자바스크립트 게시판이라 바로가기로 둔다. 건축구조경진대회·기술기준 공지 확인
+- name: 한국대학사회봉사협의회 (대사협 · 해외봉사)
+  url: https://kucss.or.kr/
+  note: robots.txt 가 수집을 막아 바로가기로 둔다. 대학생 해외봉사단 모집 공고 직접 확인
+- name: 서울대 수강신청·강좌검색 (계절학기)
+  url: https://sugang.snu.ac.kr/
+  note: 수도권 학점교류 계절학기 개설 과목 조회
+- name: 연세대 수강편람·시간표 (계절학기)
+  url: https://portal.yonsei.ac.kr/
+  note: 수도권 학점교류 계절학기 개설 과목 조회
+- name: 고려대 수강신청·강의시간표 (계절학기)
+  url: https://sugang.korea.ac.kr/
+  note: 수도권 학점교류 계절학기 개설 과목 조회
+- name: 서강대 개설교과목 조회 (계절학기)
+  url: https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016
+  note: 수도권 학점교류 계절학기 개설 과목 조회
+- name: 성균관대 전자시간표 (계절학기)
+  url: https://kingoinfo.skku.edu/
+  note: 수도권 학점교류 계절학기 개설 과목 조회
+- name: 한양대 수강편람·시간표 (계절학기)
+  url: https://portal.hanyang.ac.kr/sugang/sulg.do
+  note: 수도권 학점교류 계절학기 개설 과목 조회
 excluded:
 - 'POSTECH: 건축·토목·구조 학과가 없음 (학과 목록 확인. 가장 가까운 곳이 친환경소재대학원·환경공학부)'
 - 연세대 건축공학과 -> 연세대 건설환경공학과로 교체 (지반 연구실은 건설환경공학과에 있음)
@@ -2524,6 +2744,7 @@ web_skip:
 - 대한토목학회 대외기관 행사·교육
 - DAAD 한국사무소 소식 (독일 유학 장학)
 - SK하이닉스 뉴스룸 – 청년 Hy-Five
+- RWTH Resilient Civil Engineering (DAAD)
 manual_items:
 - source: 건설기술교육원 국가기간전략훈련 (BIM·스마트건설)
   title: '[26년 12월/건축BIM(서울)]교육생 선발 안내'

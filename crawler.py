@@ -43,6 +43,21 @@ USER_AGENT = "PersonalNoticeCrawler/2.0 (personal use; low frequency)"
 # 2026-10-23 / 2026.10.23 / 2026. 10. 23. / 2026/10/23 / 2026年10月23日 모두 인식
 DATE_RE = re.compile(r"(20\d{2})\s*[.\-/年]\s*(\d{1,2})\s*[.\-/月]\s*(\d{1,2})")
 SHORT_DATE_RE = re.compile(r"(\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})")
+_EN_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_EN_DATE_MDY = re.compile(
+    r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+    r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b", re.I)
+_EN_DATE_DMY = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+"
+    r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+    r"\.?,?\s+(20\d{2})\b", re.I)
 
 
 def now_str() -> str:
@@ -100,11 +115,22 @@ def parse_deadline(text: str, base=None, dday: bool = True, nearest: bool = Fals
 
 
 def norm_date(text: str) -> str:
-    m = DATE_RE.search(text or "")
-    if not m:
-        return ""
-    y, mo, d = m.groups()
-    return f"{y}-{int(mo):02d}-{int(d):02d}"
+    t = text or ""
+    m = DATE_RE.search(t)
+    if m:
+        y, mo, d = m.groups()
+        return f"{y}-{int(mo):02d}-{int(d):02d}"
+    m = _EN_DATE_MDY.search(t)
+    if m:
+        mo = _EN_MONTHS.get(m.group(1).lower(), 0)
+        if mo:
+            return f"{m.group(3)}-{mo:02d}-{int(m.group(2)):02d}"
+    m = _EN_DATE_DMY.search(t)
+    if m:
+        mo = _EN_MONTHS.get(m.group(2).lower(), 0)
+        if mo:
+            return f"{m.group(3)}-{mo:02d}-{int(m.group(1)):02d}"
+    return ""
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
@@ -852,7 +878,9 @@ def crawl_watch(src: dict, session: requests.Session) -> list[dict]:
     if len(added) > 12:
         summary += f"\n…외 {len(added) - 12}줄"
     digest = hashlib.md5("\n".join(lines).encode()).hexdigest()[:10]
-    return [{"title": f"{src['name']} 페이지가 바뀌었다",
+    snippet = added[0][:48].rstrip() + ("…" if len(added[0]) > 48 else "") if added else ""
+    title = f"{src['name']} 변경: {snippet}" if snippet else f"{src['name']} 페이지가 바뀌었다"
+    return [{"title": title,
              "date": datetime.now().strftime("%Y-%m-%d"), "url": url,
              "key": f"W|{url}|{digest}", "tkey": None, "change": summary, "kind": "watch"}]
 
