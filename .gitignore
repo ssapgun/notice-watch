@@ -11,3 +11,7 @@ __pycache__/
 # 내 PC 자동 실행 기록 (local_sync.bat)
 local_sync.log
 local_sync.allow
+
+# 노트북에서 시험할 때 쓰는 비밀값 파일 (커밋 금지)
+.env
+.env.*
