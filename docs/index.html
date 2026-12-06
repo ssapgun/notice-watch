@@ -825,6 +825,18 @@ body{background-image:none;font-size:16px}
   .groups .gdesc{display:none}.head .block{width:100%;justify-content:flex-start}
   .row .ttl{white-space:normal;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
+#cPlan{order:1}#cDue{order:2}#cNew{order:3}#cSpec{order:4}   /* 오늘 공부 → 마감 임박 → 신규 공지 → 스펙 요약 */
+.pbar{height:8px;background:var(--grid);border-radius:6px;overflow:hidden;margin:6px 0 2px}.pbar i{display:block;height:100%;background:var(--khu)}
+.plist .pchk{grid-template-columns:1fr!important;padding:6px 0}
+.plist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.plist input{margin-top:4px;width:16px;height:16px;accent-color:var(--khu);flex:none}
+.plist small{display:block;color:var(--pencil);font-size:12.5px}
+.plist .done span{text-decoration:line-through;color:var(--pencil)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.kpi{border:1px solid var(--grid);border-radius:8px;padding:8px 10px;min-width:0}
+.kpi small{display:block;color:var(--pencil);font-size:12.5px}
+.kpi b{font-size:18px;font-weight:800}.kpi .kna{font-size:14px;font-weight:500;color:var(--pencil)}
+.kpi em{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1950,6 +1962,13 @@ async function renderBriefing() {
 // ════════ 화면 전환 ════════
 const TAB_PARENT = {briefing: "dash", planner: "dash", ready: "study"};
 const SEGS = {dash: [["dash", "요약"], ["briefing", "아침 브리핑"], ["planner", "플래너"]], study: [["study", "유학 일정"], ["ready", "내 스펙"]]};
+function renderSeg(v) {   // 상위 탭 강조와 소탭 줄 (첫 화면에서도 부른다)
+  const top = TAB_PARENT[v] || v;
+  if (top !== v) $("#tab" + top[0].toUpperCase() + top.slice(1)).setAttribute("aria-selected", "true");
+  const seg = SEGS[top], sb = $("#segbar");
+  sb.hidden = !seg;
+  sb.innerHTML = seg ? seg.map(([k, label]) => `<button type="button" data-seg="${k}" aria-current="${k === v}">${label}</button>`).join("") : "";
+}
 function showView(v) {
   if (v === "manage") v = "settings";   // 감시 대상 관리는 연결 설정 화면 아래에 있다
   $("#viewManage").hidden = v !== "settings";
@@ -1958,11 +1977,7 @@ function showView(v) {
     $("#view" + n[0].toUpperCase() + n.slice(1)).hidden = v !== n;
   });
   // 상위 탭 6개: 브리핑·플래너는 '오늘 요약', 내 스펙은 '대학원·유학' 안의 소탭이다
-  const top = TAB_PARENT[v] || v;
-  if (top !== v) $("#tab" + top[0].toUpperCase() + top.slice(1)).setAttribute("aria-selected", "true");
-  const seg = SEGS[top], sb = $("#segbar");
-  sb.hidden = !seg;
-  sb.innerHTML = seg ? seg.map(([k, label]) => `<button type="button" data-seg="${k}" aria-current="${k === v}">${label}</button>`).join("") : "";
+  renderSeg(v);
   try { flushGlimpsed(); } catch (e) {}   // 공지 목록을 떠나면 본 제목은 읽음 (초기화 전 호출은 무시)
   if (DATA) renderSummary();   // 보는 동안 쌓인 읽음 기록을 탭을 옮길 때 숫자에 반영한다
   if (v === "dash") { dashSpecForm(); renderDash(); }   // '내 스펙' 탭에서 고친 값을 대시보드 양식에도
@@ -2001,6 +2016,7 @@ $("#themeBtn").addEventListener("click", () => {
   store.set("theme", dark ? "light" : "dark"); applyTheme();
 });
 applyTheme();
+renderSeg("dash");   // 첫 화면(오늘 요약)의 소탭 줄. 주소에 #탭이 있으면 applyHash 가 다시 그린다
 // 공지 보기 필터 칩: 왼쪽 체크박스(fUnread 등)를 그대로 켜고 끈다. '마감 전' = 마감 지난 글 숨기기
 function syncPills() { document.querySelectorAll("#pills [data-f]").forEach(b => b.setAttribute("aria-pressed", $("#" + b.dataset.f).checked)); }
 $("#pills").addEventListener("click", e => {
@@ -2484,6 +2500,7 @@ async function plFlush() {
   }
   plBusy = false;
   renderPlanner();
+  if (DATA && typeof renderDash === "function") renderDash();   // 대시보드 '오늘 공부'도 저장된 상태로
   if (plOps.length) plFlush();
 }
 function plRecordToday() {     // 소화율 계산용 오늘 계획량 (아침 브리핑이 먼저 남겼으면 그대로 둔다)
@@ -2651,8 +2668,17 @@ function renderDash() {
     ok = res.filter(r => r.v === "yes").length; chk = res.filter(r => r.v === "check").length; no = res.filter(r => r.v === "no").length;
     canList = res.filter(r => r.v === "yes").slice(0, 5).map(r => r.p);
   }
-  $("#dSpec").innerHTML = (chips.length ? `<div class="spec">${chips.map(c => `<span>${esc(c)}</span>`).join("")}</div>`
-      + (awards.length ? `<p class="dnote">수상·활동: ${awards.map(esc).join(" · ")}</p>` : "") : `<p class="dnote bad">입력한 스펙이 없다. 아래 '스펙 입력·수정'을 펼쳐 입력하면 판정이 채워진다.</p>`)
+  // 2×2 요약 칸: 평점·어학·역량/자격·수상 (나머지 상태·학년 등은 아래 작은 칩)
+  const skLabel = id => ((R && R.skills || []).find(x => x.id === id) || {label: id}).label;
+  const kpi = (label, val, sub) => `<div class="kpi"><small>${esc(label)}</small><b>${val ? esc(val) : `<span class="kna">미입력</span>`}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</div>`;
+  const rest = [sp.status, sp.grade && sp.grade + "학년", sp.semesters && sp.semesters + "학기 등록", sp.volunteer && `봉사 ${sp.volunteer}시간`, sp.birth && `만 ${rdAge(sp.birth)}세`].filter(Boolean);
+  $("#dSpec").innerHTML = (chips.length ? `<div class="kpis">`
+        + kpi("평점 (편입 후)", sp.gpa ? `${sp.gpa} / ${sp.scale || "4.5"}` : "", "")
+        + kpi("어학", sp.toeic ? `TOEIC ${sp.toeic}` : "", "")
+        + kpi("역량·자격", (sp.skills || []).length ? `${sp.skills.length}개` : "", (sp.skills || []).slice(0, 3).map(skLabel).join(" · "))
+        + kpi("주요 수상·활동", awards.length ? `${awards.length}건` : "", awards[0] || "")
+        + `</div>` + (rest.length ? `<div class="spec">${rest.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : "")
+      : `<p class="dnote bad">입력한 스펙이 없다. 아래 '스펙 입력·수정'을 펼쳐 입력하면 판정이 채워진다.</p>`)
     + (R ? `<div class="vbar" role="img" aria-label="지원 가능 ${ok}, 확인 필요 ${chk}, 조건 미달 ${no}">
         <i style="width:${total ? ok / total * 100 : 0}%;background:var(--st-live)"></i><i style="width:${total ? chk / total * 100 : 0}%;background:var(--amber)"></i><i style="width:${total ? no / total * 100 : 0}%;background:var(--pencil)"></i></div>
       <p class="vlegend"><span>지원 가능 <b>${ok}</b></span><span>확인 필요 <b>${chk}</b></span><span>조건 미달 <b>${no}</b></span><span>전체 ${total}</span></p>
@@ -2671,10 +2697,16 @@ function renderDash() {
       else {
         const r = Planner.compute(plData, today), first = r.days[0], pst = Planner.settingsOf(plData);
         const doneCost = plData.courses.reduce((a, c) => a + c.items.filter(it => it.done === today).reduce((x, it) => x + Planner.costOf(it, c), 0), 0);
+        // 오늘 끝낸 강의(체크됨) + 오늘 남은 배정. 체크하면 플래너 탭과 같은 저장(plSetDone)을 쓴다
+        const doneToday = plData.courses.flatMap(c => c.items.filter(it => it.done === today).map(it => ({cid: c.id, iid: it.id, title: it.title, course: c.name, cost: Planner.costOf(it, c), done: true})));
+        const todo = first.items.slice(0, 6), nAll = doneToday.length + first.items.length;
+        const pct = doneCost + first.total > 0 ? Math.round(doneCost / (doneCost + first.total) * 100) : 100;
+        const row = i => `<li class="pchk ${i.done ? "done" : ""}"><label><input type="checkbox" data-dpi="${esc(i.cid)}|${esc(i.iid)}" ${i.done ? "checked" : ""}><span>${esc(i.title)}<small>${esc(i.course)} · ${fmtMin(i.cost)}${i.late ? " · 마감 지남" : ""}</small></span></label></li>`;
         planHtml = r.warnings.slice(0, 2).map(w => `<p class="dwarn"><b>${w.overdue ? "마감 지남" : "속도 부족"}</b> ${esc(w.courses.join(", "))} · 마감 ${esc(w.deadline)} · ${fmtMin(w.short)} 부족</p>`).join("")
           + `<p class="dnote">${dayLabel(today)} · 남은 계획 ${fmtMin(first.total)}${doneCost ? ` · 오늘 끝낸 분량 ${fmtMin(doneCost)}` : ""}</p>`
-          + (first.items.length ? `<ul class="dlist">${first.items.slice(0, 5).map(i => `<li style="grid-template-columns:1fr"><div class="what">${esc(i.title)}<small>${esc(i.course)} · ${fmtMin(i.cost)}${i.late ? " · 마감 지남" : ""}</small></div></li>`).join("")}</ul>${first.items.length > 5 ? `<p class="dnote">외 ${first.items.length - 5}개</p>` : ""}`
-            : `<p class="dok">오늘 배정된 분량을 모두 끝냈다.</p>`)
+          + (nAll ? `<div class="pbar" role="img" aria-label="오늘 진도 ${pct}%"><i style="width:${pct}%"></i></div><p class="dnote">오늘 분량 ${pct}% (시간 기준) · ${doneToday.length}/${nAll}강${ghReady() ? "" : " · 체크하려면 '설정'에서 GitHub 연결"}</p>` : "")
+          + (doneToday.length || todo.length ? `<ul class="dlist plist">${doneToday.map(row).join("")}${todo.map(row).join("")}</ul>${first.items.length > todo.length ? `<p class="dnote">외 ${first.items.length - todo.length}개는 플래너에서</p>` : ""}` : "")
+          + (!first.items.length ? `<p class="dok">오늘 배정된 분량을 모두 끝냈다.</p>` : "")
           + (r.eta < 0.999 ? `<p class="dnote">소화율 ${Math.round(r.eta * 100)}%: 최근 ${pst.window}일의 계획 대비 완료량이 적어서, 하루 배정이 쓸 수 있는 시간 한도까지 잡힌다.</p>` : "");
       }
     } catch (err) { planHtml = `<p class="dnote bad">플래너를 계산하지 못했다: ${esc(err.message)}</p>`; }
@@ -2690,6 +2722,16 @@ function renderDash() {
     + `<span class="dnote">최종 확인 ${short(DATA.last_run)} · 다음 ${nextSlot()}</span>`;
 
 }
+
+// 대시보드 '오늘 공부' 체크: 플래너 탭과 같은 plSetDone (1.5초 모아 GitHub 에 저장)
+$("#dPlan").addEventListener("change", e => {
+  const c = e.target.closest("[data-dpi]"); if (!c) return;
+  const [cid, iid] = c.dataset.dpi.split("|");
+  if (!PL && DPL) PL = JSON.parse(JSON.stringify(DPL));   // 플래너 탭을 아직 안 열었으면 대시보드가 읽은 사본으로 시작
+  if (!PL) return;
+  if (plSetDone(cid, iid, c.checked ? plToday() : null) === false) { c.checked = !c.checked; return; }
+  renderDash();
+});
 
 // ── 스펙 입력·백업: 기존 '지원 준비도' 탭과 같은 저장 키(rdSpec, rdResults)를 쓴다. 이 브라우저(localStorage)에만 저장한다.
 const DS_KEYS = ["status", "grade", "semesters", "gpa", "scale", "birth", "income", "volunteer", "constMajor", "jobless", "exchange", "sns", "toeic", "awards"];
