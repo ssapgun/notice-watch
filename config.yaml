@@ -2600,129 +2600,171 @@ topics:
   - 정부포상
 links:
 - name: 한국강구조학회
+  cat: 학회·연구
   url: https://www.kssc.or.kr/home/kor/main.do
   note: 'robots.txt 가 전체 수집 금지(Disallow: /)라 자동 확인하지 않는다. 직접 열어서 볼 것'
 - name: 한국강구조학회 학술대회
+  cat: 학회·연구
   url: https://science.kssc.or.kr
   note: 강구조학회 학술대회 사이트
 - name: McKinsey 건설·건자재 인사이트
+  cat: 채용·뉴스
   url: https://www.mckinsey.com/industries/engineering-construction-and-building-materials/our-insights
   note: 이용약관이 수집·AI 이용·재게시를 금지해 자동 확인·정리하지 않는다. 직접 열어서 볼 것
 - name: RWTH Resilient Civil Engineering (DAAD)
+  cat: 학회·연구
   url: https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8967/
   note: GitHub 서버 접속을 403으로 막아 자동 확인하지 않는다. 직접 열어서 볼 것
 - name: '이벤터스 (행사·세미나 검색: 건설)'
+  cat: 채용·뉴스
   url: https://event-us.kr/search?query=%EA%B1%B4%EC%84%A4
   note: 검색 결과를 자바스크립트로 그려 자동 확인하지 못한다. 직접 열어서 볼 것
 - name: 한국엔지니어링협회
+  cat: 학회·연구
   url: https://www.kenca.or.kr
   note: robots.txt 가 수집을 막아 자동 확인하지 않는다. 엔지니어링산업 경진대회(BIM·설계 아이디어)는 매년 3월 공고
 - name: LH 한국토지주택공사
+  cat: 채용·뉴스
   url: https://www.lh.or.kr
   note: 공모전 전용 게시판이 없어 위비티·콘테스트코리아 공모전에서 'LH' 제목으로 잡는다
 - name: SH 서울주택도시개발공사
+  cat: 채용·뉴스
   url: https://www.i-sh.co.kr
   note: 첫 화면이 자바스크립트라 자동 확인하지 않는다. 공모는 위비티·콘테스트코리아에서 'SH' 제목으로 잡는다
 - name: 한국장학재단
+  cat: 유학·장학·봉사
   url: https://www.kosaf.go.kr
   note: 접속이 느려(시간 초과) 자동 확인하지 않는다. 국가장학금·이공계 장학은 직접 확인
 - name: 씽굿 공모전
+  cat: 교육·공모전
   url: https://thinkyou.co.kr/contest/
   note: 목록을 자바스크립트로 그려 자동 확인하지 않는다
 - name: 해외건설협회 교육훈련
+  cat: 교육·공모전
   url: https://www.icak.or.kr/html/business/classInfo
   note: 자바스크립트라 자동 확인하지 않는다. PF·투자개발 과정
 - name: 현대건설 기술교육원 공지
+  cat: 교육·공모전
   url: https://edu.hdec.co.kr/
   note: 자동 확인 불가(목록 주소가 오류 페이지)
 - name: 구조물 내진설계 경진대회 (부산대)
+  cat: 학회·연구
   url: https://seismic.pusan.ac.kr/sites/seismic/index.do
   note: 자바스크립트라 자동 확인하지 않는다
 - name: 데이콘 (건설·국토 AI 대회)
+  cat: 교육·공모전
   url: https://dacon.io/competitions
   note: 자동 접속을 막아 직접 볼 것
 - name: 주택도시보증공사 HUG
+  cat: 채용·뉴스
   url: https://www.khug.or.kr/
   note: 접속 시간 초과로 자동 확인하지 않는다
 - name: 경기주택도시공사 GH
+  cat: 채용·뉴스
   url: https://www.gh.or.kr/
   note: robots.txt 가 수집을 막는다
 - name: 건설근로자공제회
+  cat: 유학·장학·봉사
   url: https://www.cw.or.kr/
   note: robots.txt 가 수집을 막는다. 장학 공고 직접 확인
 - name: 롯데장학재단
+  cat: 유학·장학·봉사
   url: https://www.lottefoundation.or.kr/scholarship
   note: 자바스크립트라 자동 확인하지 않는다. 학교 장학처 추천
 - name: 호반장학재단
+  cat: 유학·장학·봉사
   url: https://www.hobanscholarship.or.kr/
   note: 접속되지 않아 자동 확인하지 않는다
 - name: MIDAS 기술교육
+  cat: 교육·공모전
   url: https://www.midasuser.com/ko/product/m-collection
   note: 구조해석 상시 온라인 교육
 - name: 청년취업사관학교 SeSAC
+  cat: 교육·공모전
   url: https://sesac.seoul.kr/
   note: 자바스크립트라 자동 확인하지 않는다. AI·데이터 부트캠프
 - name: DataQ (ADsP·SQLD)
+  cat: 교육·공모전
   url: https://www.dataq.or.kr/
   note: robots.txt 가 수집을 막는다. 시험 일정 직접 확인
 - name: 미래에셋박현주재단
+  cat: 유학·장학·봉사
   url: https://foundation.miraeasset.com/
   note: 사이트 개편 중(503). 해외교환 장학 공고 직접 확인
 - name: Study in Japan 장학금 (MEXT)
+  cat: 유학·장학·봉사
   url: https://www.studyinjapan.go.jp/ko/planning/scholarships/
   note: 일본 정부·민간 장학 목록
 - name: 한국고등교육재단 KFAS
+  cat: 유학·장학·봉사
   url: http://www.kfas.or.kr/
   note: robots.txt 가 수집을 막는다. 해외유학 장학 공고 직접 확인
 - name: 1365 자원봉사포털
+  cat: 유학·장학·봉사
   url: https://www.1365.go.kr/vols/main.do
   note: 봉사 검색은 직접 (검색 결과가 자바스크립트)
 - name: 링커리어 공모전
+  cat: 교육·공모전
   url: https://linkareer.com/list/contest
   note: 이용약관이 자동 접속을 금지해 자동 확인하지 않는다. 직접 열어서 볼 것
 - name: 링커리어 대외활동
+  cat: 교육·공모전
   url: https://linkareer.com/list/activity
   note: 이용약관이 자동 접속을 금지해 자동 확인하지 않는다. 직접 열어서 볼 것
 - name: 링커리어 교육 (AI·BIM 부트캠프)
+  cat: 교육·공모전
   url: https://linkareer.com/list/education
   note: 이용약관이 자동 접속을 금지해 자동 확인하지 않는다. 직접 열어서 볼 것
 - name: SK하이닉스 DBL스퀘어 (청년 Hy-Five 모집)
+  cat: 채용·뉴스
   url: https://sharing.skhynix.com
   note: 회원가입 후에만 모집 공고를 볼 수 있어 자동 확인하지 않는다. 청년 Hy-Five 신청 사이트
 - name: Michigan CEE 대학원 (강구조)
+  cat: 학회·연구
   url: https://www.engin.umich.edu/admissions-aid/graduate-professional/deadlines/
   note: '학과 사이트가 자동 접속을 403 으로 막아 바로가기만 둔다. 강구조: Jason McCormick 교수(구조공학 실험실 소장, 각형 강관 강구조 시스템) (cee.engin.umich.edu/people/mccormick-jason-p). 마감은 공대 대학원 마감표에서 확인 (근거는 공식 페이지 검색 결과로 확인, 2026-11-24)'
 - name: 산군 (산업의역군) 뉴스DB
+  cat: 채용·뉴스
   url: https://www.sankun.com/main/news
   note: 건설 뉴스·수주·업계 동향(자바스크립트 화면이라 자동 수집하지 않는다). 직접 열어서 볼 것
 - name: 산군뉴스 주간 뉴스레터 구독
+  cat: 채용·뉴스
   url: https://page.stibee.com/subscriptions/122931
   note: 매주 건설업계 핵심 뉴스·채용·리포트 요약
 - name: 김박사넷 연구실별 모집 정보
+  cat: 학회·연구
   url: https://phdkim.net/gradrecruit/lab/list
   note: 자바스크립트 목록이라 바로가기로 둔다. 대학원생 모집 게시판은 '국내 대학원 › 김박사넷'에서 자동 확인
 - name: 한국건축구조기술사회 (KSEA) 공지
+  cat: 학회·연구
   url: https://www.ksea.or.kr/index.php?pCode=sub_notice
   note: 자바스크립트 게시판이라 바로가기로 둔다. 건축구조경진대회·기술기준 공지 확인
 - name: 한국대학사회봉사협의회 (대사협 · 해외봉사)
+  cat: 유학·장학·봉사
   url: https://kucss.or.kr/
   note: robots.txt 가 수집을 막아 바로가기로 둔다. 대학생 해외봉사단 모집 공고 직접 확인
 - name: 서울대 수강신청·강좌검색 (계절학기)
+  cat: 수도권 계절학기
   url: https://sugang.snu.ac.kr/
   note: 수도권 학점교류 계절학기 개설 과목 조회
 - name: 연세대 수강편람·시간표 (계절학기)
+  cat: 수도권 계절학기
   url: https://portal.yonsei.ac.kr/
   note: 수도권 학점교류 계절학기 개설 과목 조회
 - name: 고려대 수강신청·강의시간표 (계절학기)
+  cat: 수도권 계절학기
   url: https://sugang.korea.ac.kr/
   note: 수도권 학점교류 계절학기 개설 과목 조회
 - name: 서강대 개설교과목 조회 (계절학기)
+  cat: 수도권 계절학기
   url: https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016
   note: 수도권 학점교류 계절학기 개설 과목 조회
 - name: 성균관대 전자시간표 (계절학기)
+  cat: 수도권 계절학기
   url: https://kingoinfo.skku.edu/
   note: 수도권 학점교류 계절학기 개설 과목 조회
 - name: 한양대 수강편람·시간표 (계절학기)
+  cat: 수도권 계절학기
   url: https://portal.hanyang.ac.kr/sugang/sulg.do
   note: 수도권 학점교류 계절학기 개설 과목 조회
 excluded:
