@@ -1,6 +1,6 @@
 # 공지·입시 감시 대시보드 — 에이전트 작업 안내
 
-이 프로젝트를 수정하는 AI 에이전트(Cursor, Claude, Gemini CLI, Antigravity 등)가 먼저 읽는 문서다. Gemini CLI 는 `.gemini/settings.json` 의 `context.fileName` 으로, Antigravity 는 워크스페이스의 `AGENTS.md` 와 `.agents/rules/*.md` 를 자동으로 읽는다. 브랜치·PR·확인 순서 같은 **작업 방식은 `.agents/rules/workflow.md`** 에 있다(여러 에이전트가 번갈아 고치므로 꼭 따른다).
+이 프로젝트를 수정하는 AI 에이전트(Cursor, Claude, Gemini CLI, Antigravity 등)가 먼저 읽는 문서다. Gemini CLI 는 `.gemini/settings.json` 의 `context.fileName` 으로, Antigravity 는 워크스페이스의 `AGENTS.md` 와 `.agents/rules/*.md` 를 자동으로 읽는다. 브랜치·PR·확인 순서 같은 **작업 방식은 `.agents/rules/workflow.md`** 에 있다(여러 에이전트가 번갈아 고치므로 꼭 따른다). **지금 상태**(열린 PR·다음 할 일·일부러 안 한 것·알려진 문제)는 `.agents/rules/status.md` 에 있고, PR 마다 고친다.
 
 ## 무엇을 하는 프로그램인가
 학교 공지와 국내외 대학원 입시 페이지를 주기적으로 확인해 새 글과 페이지 변경을 한 화면에 모아 보여주는 **로컬 웹 대시보드**.
