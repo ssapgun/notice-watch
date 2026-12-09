@@ -126,7 +126,7 @@ PROMPT = """너는 대학 공지를 한국어로 정리하는 도우미다. 아�
 - 본문이 거의 없으면 points 에 "본문에 내용이 거의 없다. 원문(첨부)에서 확인할 것" 한 줄만 쓴다.
 
 출력 형식 (다른 말 없이 JSON 만):
-{"title_ko": "제목의 한국어 번역 (원래 한국어면 그대로)", "points": ["…", "…"]}
+{"title_ko": "제목의 한국어 번역 (원래 한국어면 그대로)", "deadline": "신청·접수 마감일 YYYY-MM-DD (원문에 명확한 마감일이 없으면 빈 문자열)", "points": ["…", "…"]}
 
 출처: %(source)s
 제목: %(title)s
@@ -153,7 +153,10 @@ def call_claude(api_key: str, model: str, source: str, title: str, body: str,
     points = [crawler.clean(str(p)) for p in data.get("points", []) if crawler.clean(str(p))]
     if not points:
         raise RuntimeError("정리 결과가 비어 있다")
-    return {"title_ko": crawler.clean(str(data.get("title_ko", ""))), "points": points[:8]}
+    dl = crawler.clean(str(data.get("deadline", "")))
+    if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", dl):
+        dl = ""
+    return {"title_ko": crawler.clean(str(data.get("title_ko", ""))), "points": points[:8], "deadline": dl}
 
 
 def fetch_images(urls: list[str], session: requests.Session, delay: float) -> list[tuple[str, str]]:
@@ -212,7 +215,7 @@ def summarize_pending(store: crawler.Store, cfg: dict, limit: int | None = None,
         try:
             res = summarize_item(it, src, session, delay, api_key, model)
             store.set_summary(it["id"], res["mode"], res.get("title_ko", ""), res["points"], res["state"],
-                              res.get("images"))
+                              res.get("images"), res.get("deadline", ""))
             stats["done"] += 1
         except Exception as e:  # 한 글이 실패해도 계속
             store.summary_failed(it["id"], f"{type(e).__name__}: {e}"[:200])
@@ -241,7 +244,14 @@ def summarize_item(it: dict, src: dict, session: requests.Session, delay: float,
             return {"mode": "extract", "points": [], "state": "no_key"}
         if len(body) < 30:
             return {"mode": "extract", "points": [], "state": "image_only" if images else "empty", "images": images}
-        return {"mode": "extract", "points": excerpt(body), "state": "ok", "images": images}
+        pts = excerpt(body)
+        base_str = it.get("date") or (it.get("found_at") or "")[:10]
+        try:
+            base_dt = crawler.datetime.strptime(base_str, "%Y-%m-%d").date() if base_str else None
+        except ValueError:
+            base_dt = None
+        dl = crawler.parse_deadline_from_lines(pts, base_dt) if base_dt else ""
+        return {"mode": "extract", "points": pts, "state": "ok", "images": images, "deadline": dl}
 
     # 한국어 글이고 본문이 충분하면 이미지는 보내지 않는다 (비용 절약)
     imgs = fetch_images(images[:3], session, delay) if len(body) < 300 and images else []

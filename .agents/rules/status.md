@@ -4,13 +4,13 @@ trigger: always_on
 
 # 지금 상태 (작업 전에 읽고, PR 마다 고친다)
 
-> 마지막 갱신: 2026-12-07 · Claude (#49, #46 병합 반영)
+> 마지막 갱신: 2026-12-09 · Antigravity (`feat/deadline-and-spec-sync` 작업)
 > 규칙: 50줄 이내로 유지한다. 바뀐 내역은 `git log`·PR 에 맡기고, 여기에는 **지금 열린 것·다음 할 일·일부러 안 한 것·알려진 문제**만 둔다. 병합하는 PR 안에서 이 파일도 고친다. 두 에이전트가 동시에 고쳐 충돌하면 양쪽 줄을 모두 남기고, 병합된 PR 줄만 지운다.
 
 ## 지금 열린 PR (이 파일을 고치기 전에 GitHub 'Pull requests' 와 맞춰 볼 것)
 | PR | 브랜치 | 건드리는 파일 | 비고 |
 |---|---|---|---|
-| (없음) | | | |
+| (열림 예정) | `feat/deadline-and-spec-sync` | `crawler.py`, `build_site.py`, `summarize.py`, `docs/index.html`, `AGENTS.md`, `.agents/rules/status.md` | 3단계 마감일 자동 추출 + 내 스펙 비공개 저장소 동기화 |
 
 - 같은 파일을 고치는 PR 이 열려 있으면 그게 병합된 뒤에 시작한다(`.agents/rules/workflow.md` 1-2).
 

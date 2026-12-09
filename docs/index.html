@@ -1007,8 +1007,8 @@ body{background-image:none;font-size:16px}
   </section>
 
   <section id="viewReady" class="manage ready" hidden>
-    <p class="pmeta">내 스펙과 수강 과목·성적은 이 기기의 브라우저에만 저장하고 GitHub 에 올리지 않는다. 휴대폰·다른 노트북에는 아래 파일로 옮긴다.</p>
-    <p class="dtools"><button class="btn" type="button" id="rdFileIn">파일에서 불러오기</button> <button class="btn" type="button" id="rdFileOut">파일로 내보내기</button> <span class="dnote" id="rdFileMsg" role="status"></span></p>
+    <p class="pmeta">내 스펙과 수강 과목·성적은 이 기기의 브라우저에만 저장하고 공개 저장소에는 올리지 않는다. 다른 기기와 맞추려면 비공개 저장소 동기화나 파일 내보내기를 쓴다.</p>
+    <p class="dtools"><button class="btn" type="button" id="rdSyncLoad">비공개 저장소에서 불러오기</button> <button class="btn primary" type="button" id="rdSyncSave">비공개 저장소에 저장</button> <button class="btn" type="button" id="rdFileIn">파일에서 불러오기</button> <button class="btn" type="button" id="rdFileOut">파일로 내보내기</button> <span class="dnote" id="rdFileMsg" role="status"></span></p>
     <details class="pbox" id="rdSpecBox" open><summary>기본 스펙</summary>
       <div class="pform" id="rdForm">
         <label>상태<select data-rd="status"><option value="">미입력</option><option>재학</option><option>휴학</option><option>졸업예정</option><option>졸업</option></select></label>
@@ -1059,7 +1059,8 @@ body{background-image:none;font-size:16px}
     <div class="fgrid" style="max-width:720px">
       <label class="f"><span>저장소 (소유자/이름)</span><input id="repoInput" placeholder="예: seunggun/notice-watch"></label>
       <label class="f"><span>기본 브랜치</span><input id="branchInput" value="main"></label>
-      <label class="f full"><span>토큰</span><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_..."><small>권한: 이 저장소만, Contents 읽기·쓰기 + Actions 읽기·쓰기. 만료 기간을 꼭 정할 것.</small></label>
+      <label class="f full"><span>스펙 저장소 (비공개)</span><input id="specRepoInput" placeholder="ssapgun/notice-watch-private"><small>내 스펙·수강 과목·지원 결과를 동기화할 비공개 저장소(spec.json). 공개 저장소를 넣지 말 것.</small></label>
+      <label class="f full"><span>토큰</span><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_..."><small>권한: 이 저장소(Contents·Actions 읽기·쓰기) + 스펙 비공개 저장소(Contents 읽기·쓰기). 만료 기간을 꼭 정할 것.</small></label>
     </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn primary" id="setSave" type="button">저장하고 연결 확인</button>
@@ -1253,9 +1254,12 @@ function guessRepo() {
   return m && seg ? `${m[1]}/${seg}` : "";
 }
 const gh = Object.assign({repo: guessRepo(), branch: "main", token: ""}, store.get("gh", {}));
+const DEFAULT_SPEC_REPO = "ssapgun/notice-watch-private";
+const SPEC_PATH = "spec.json";
+const specRepo = () => { const v = store.get("specRepo", DEFAULT_SPEC_REPO); return (typeof v === "string" && v.trim()) ? v.trim() : DEFAULT_SPEC_REPO; };
 const ghReady = () => !!(gh.repo && gh.token);
-async function ghApi(path, opts = {}) {
-  const r = await fetch(`https://api.github.com/repos/${gh.repo}${path}`, {
+async function ghApi(path, opts = {}, repo = gh.repo) {
+  const r = await fetch(`https://api.github.com/repos/${repo}${path}`, {
     ...opts,
     headers: {"Accept": "application/vnd.github+json", "Authorization": `Bearer ${gh.token}`,
               "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? {"Content-Type": "application/json"} : {})},
@@ -1265,7 +1269,9 @@ async function ghApi(path, opts = {}) {
   if (!r.ok) {
     const why = r.status === 401 ? "토큰이 틀렸거나 만료됐다" : r.status === 403 ? "토큰 권한이 부족하다 (Contents·Actions 쓰기 권한 확인)"
       : r.status === 404 ? "저장소를 찾지 못했다 (이름 또는 토큰의 저장소 범위 확인)" : r.status === 409 ? "다른 곳에서 먼저 수정됐다. 다시 시도할 것" : (j.message || "알 수 없는 오류");
-    throw new Error(`GitHub ${r.status}: ${why}`);
+    const err = new Error(`GitHub ${r.status}: ${why}`);
+    err.status = r.status;
+    throw err;
   }
   return j;
 }
@@ -1987,7 +1993,7 @@ function showView(v) {
   if (v === "planner") loadPlanner();
   if (v === "ready") loadReady();
   if (v === "study") loadStudy();
-  if (v === "settings") { $("#repoInput").value = gh.repo; $("#branchInput").value = gh.branch; $("#tokenInput").value = gh.token ? "••••••••" : ""; if (DATA) renderManage(); }
+  if (v === "settings") { $("#repoInput").value = gh.repo; $("#branchInput").value = gh.branch; $("#specRepoInput").value = specRepo(); $("#tokenInput").value = gh.token ? "••••••••" : ""; if (DATA) renderManage(); }
 }
 $("#tabDash").addEventListener("click", () => showView("dash"));
 $("#tabNotices").addEventListener("click", () => showView("notices"));
@@ -2040,6 +2046,8 @@ $("#lstrip").addEventListener("click", e => { const b = e.target.closest("[data-
 $("#setSave").addEventListener("click", async () => {
   gh.repo = $("#repoInput").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
   gh.branch = $("#branchInput").value.trim() || "main";
+  const sr = $("#specRepoInput").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "") || DEFAULT_SPEC_REPO;
+  store.set("specRepo", sr); $("#specRepoInput").value = sr;
   const t = $("#tokenInput").value.trim(); if (t && !/^•+$/.test(t)) gh.token = t;
   store.set("gh", gh);
   $("#setMsg").className = "ghstate"; $("#setMsg").textContent = "확인 중";
@@ -2762,37 +2770,104 @@ $("#dForm").addEventListener("change", () => {
   sp.skills = skBox ? [...skBox.querySelectorAll("input:checked")].map(x => x.value) : (rdSpec().skills || []);
   store.set("rdSpec", sp); keepStorage(); renderDash(); dsMsg("저장했다. 이 브라우저에만 있다.");
 });
+function specPayload() {
+  return {rdSpec: rdSpec(), rdResults: rdResults(), rdCourses: rdCourses(), applied: appliedMap(), dashKw: kwList()};
+}
+function applySpecPayload(j) {
+  const s = j && j.rdSpec;
+  if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("스펙 항목이 없는 파일이다");
+  const sp = {};
+  DS_KEYS.forEach(k => { if (s[k] !== undefined && s[k] !== "" && typeof s[k] !== "object") sp[k] = String(s[k]); });
+  sp.skills = Array.isArray(s.skills) ? s.skills.filter(x => typeof x === "string") : [];
+  const res = {};
+  if (j.rdResults && typeof j.rdResults === "object") Object.entries(j.rdResults).forEach(([k, v]) => { if (typeof v === "string") res[k] = v; });
+  store.set("rdSpec", sp); store.set("rdResults", res);
+  if (j.rdCourses !== undefined) store.set("rdCourses", cleanCourses(j.rdCourses));
+  if (j.applied && typeof j.applied === "object") {
+    const m = {}, from = Array.isArray(j.applied) ? Object.fromEntries(j.applied.map(x => [x, "관심"])) : j.applied;
+    Object.entries(from).forEach(([k, v]) => { if (ST.includes(v)) m[k] = v; });
+    store.set("applied", m);
+  }
+  if (Array.isArray(j.dashKw)) store.set("dashKw", j.dashKw.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 50));
+  keepStorage(); dashSpecForm(); renderDash();
+  if (!$("#viewReady").hidden) { renderCourses(); renderReadyForm(); renderReady(); }   // 내 스펙 탭에서 불러왔으면 바로 보이게
+}
 $("#dSpecOut").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({rdSpec: rdSpec(), rdResults: rdResults(), rdCourses: rdCourses(), applied: appliedMap(), dashKw: kwList()}, null, 1)], {type: "application/json"});
+  const blob = new Blob([JSON.stringify(specPayload(), null, 1)], {type: "application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "notice-watch-spec-" + iso(kstToday()) + ".json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  dsMsg("파일로 내보냈다. 이 파일은 깃에 올리지 말 것.");
+  dsMsg("파일로 내보냈다. 이 파일은 공개 저장소에 올리지 말 것.");
 });
 $("#dSpecInBtn").addEventListener("click", () => $("#dSpecIn").click());
 $("#dSpecIn").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
-    const j = JSON.parse(await f.text()), s = j && j.rdSpec;
-    if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("스펙 항목이 없는 파일이다");
-    const sp = {};
-    DS_KEYS.forEach(k => { if (s[k] !== undefined && s[k] !== "" && typeof s[k] !== "object") sp[k] = String(s[k]); });
-    sp.skills = Array.isArray(s.skills) ? s.skills.filter(x => typeof x === "string") : [];
-    const res = {};
-    if (j.rdResults && typeof j.rdResults === "object") Object.entries(j.rdResults).forEach(([k, v]) => { if (typeof v === "string") res[k] = v; });
-    store.set("rdSpec", sp); store.set("rdResults", res);
-    if (j.rdCourses !== undefined) store.set("rdCourses", cleanCourses(j.rdCourses));
-    if (j.applied && typeof j.applied === "object") {
-      const m = {}, from = Array.isArray(j.applied) ? Object.fromEntries(j.applied.map(x => [x, "관심"])) : j.applied;
-      Object.entries(from).forEach(([k, v]) => { if (ST.includes(v)) m[k] = v; });
-      store.set("applied", m);
-    }
-    if (Array.isArray(j.dashKw)) store.set("dashKw", j.dashKw.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 50));
-    keepStorage(); dashSpecForm(); renderDash();
-    if (!$("#viewReady").hidden) { renderCourses(); renderReadyForm(); renderReady(); }   // 내 스펙 탭에서 불러왔으면 바로 보이게
+    applySpecPayload(JSON.parse(await f.text()));
     const back = store.get("rdSpec", null);
     dsMsg(back && Object.keys(back).length ? `불러왔다. 과목 ${rdCourses().length}개와 스펙을 이 브라우저에 저장했다.` : "불러왔지만 이 브라우저가 저장을 막았다. 시크릿 모드나 카카오톡 안 브라우저가 아닌 크롬·사파리에서 열 것.");
   } catch (err) { dsMsg("불러오지 못했다: " + err.message); }
 });
+let specSyncBusy = false;
+async function specSyncLoad() {
+  if (specSyncBusy) return;
+  const repo = specRepo();
+  if (!gh.token || !repo) { dsMsg("비공개 저장소 연결이 필요하다. 연결 설정에서 토큰과 스펙 저장소를 확인할 것."); return; }
+  specSyncBusy = true; $("#rdSyncLoad").disabled = true; $("#rdSyncSave").disabled = true;
+  dsMsg("비공개 저장소에서 불러오는 중");
+  try {
+    const f = await ghApi(`/contents/${SPEC_PATH}`, {}, repo);
+    applySpecPayload(JSON.parse(b64decode(f.content)));
+    dsMsg(`비공개 저장소(${repo})에서 불러왔다. 과목 ${rdCourses().length}개와 스펙을 반영했다.`);
+  } catch (err) {
+    if (err.status === 401 || err.status === 403 || err.status === 404) {
+      dsMsg("비공개 저장소 연결이 필요하다. 연결 설정의 토큰·권한 또는 spec.json 존재 여부를 확인할 것.");
+    } else {
+      dsMsg("불러오지 못했다: " + err.message);
+    }
+  } finally {
+    specSyncBusy = false; $("#rdSyncLoad").disabled = false; $("#rdSyncSave").disabled = false;
+  }
+}
+async function specSyncSave() {
+  if (specSyncBusy) return;
+  const repo = specRepo();
+  if (!gh.token || !repo) { dsMsg("비공개 저장소 연결이 필요하다. 연결 설정에서 토큰과 스펙 저장소를 확인할 것."); return; }
+  if (repo === gh.repo) { dsMsg("스펙 저장소가 공개 저장소와 같다. 연결 설정에서 비공개 저장소 이름으로 바꿀 것."); return; }
+  specSyncBusy = true; $("#rdSyncLoad").disabled = true; $("#rdSyncSave").disabled = true;
+  dsMsg("비공개 저장소에 저장하는 중");
+  try {
+    const content = b64encode(JSON.stringify(specPayload(), null, 1) + "\n");
+    const putOnce = async () => {
+      let sha;
+      try {
+        const cur = await ghApi(`/contents/${SPEC_PATH}`, {}, repo);
+        sha = cur.sha;
+      } catch (e) {
+        if (e.status !== 404) throw e;   // 처음 저장할 때 spec.json 이 아직 없으면 새로 만든다
+      }
+      const body = {message: "스펙 동기화 " + iso(kstToday()), content};
+      if (sha) body.sha = sha;
+      await ghApi(`/contents/${SPEC_PATH}`, {method: "PUT", body: JSON.stringify(body)}, repo);
+    };
+    try {
+      await putOnce();
+    } catch (e) {
+      if (e.status === 409) await putOnce();   // 다른 기기에서 먼저 저장해 sha 가 바뀌었으면 최신 sha 로 한 번 더 시도
+      else throw e;
+    }
+    dsMsg(`비공개 저장소(${repo}/${SPEC_PATH})에 저장했다.`);
+  } catch (err) {
+    if (err.status === 401 || err.status === 403 || err.status === 404) {
+      dsMsg("비공개 저장소 연결이 필요하다. 연결 설정의 토큰·저장소 권한을 확인할 것.");
+    } else {
+      dsMsg("저장하지 못했다: " + err.message);
+    }
+  } finally {
+    specSyncBusy = false; $("#rdSyncLoad").disabled = false; $("#rdSyncSave").disabled = false;
+  }
+}
+$("#rdSyncLoad").addEventListener("click", specSyncLoad);
+$("#rdSyncSave").addEventListener("click", specSyncSave);
 const ST = ["관심", "지원함", "완료"];
 // 체크한 일정: {일정 id: 상태}. 예전 형식(id 배열)도 읽는다
 function appliedMap() {

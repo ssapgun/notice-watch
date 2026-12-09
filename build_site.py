@@ -141,14 +141,18 @@ def main() -> int:
             r.pop("images")
     items = crawler.collapse_reposts(items)[:MAX_ITEMS]   # 같은 게시판 재공지는 하나로
     items = sorted(items + manual_items(cfg), key=lambda r: r["date"] or r["found_at"][:10], reverse=True)
-    for r in items:   # 마감일: 목록 칸에서 뽑아 둔 것이 없으면 제목의 '(~11/20)' 같은 표시에서
-        if not r.get("deadline") and r.get("kind") in ("board", "manual"):
+    for r in items:   # 마감일: 목록 칸 → 제목 → 본문 요약(summary)·변경 내용(change) 순으로 추출
+        if not r.get("deadline") and r.get("kind") in ("board", "manual", "watch"):
             base = r.get("date") or (r.get("found_at") or "")[:10]
             try:
                 b = datetime.strptime(base, "%Y-%m-%d").date() if base else None
             except ValueError:
                 b = None
-            r["deadline"] = crawler.parse_deadline(r.get("title", ""), b, dday=False) if b else ""
+            dl = crawler.parse_deadline(r.get("title", ""), b, dday=False) if b else ""
+            if not dl and b:
+                lines = r.get("summary") or (r.get("change", "").splitlines() if r.get("change") else [])
+                dl = crawler.parse_deadline_from_lines(lines, b)
+            r["deadline"] = dl
         if not r.get("deadline"):
             r.pop("deadline", None)
     payload = {

@@ -71,6 +71,17 @@ def clean(text: str) -> str:
 _DDAY_RE = re.compile(r"D\s*-\s*(\d{1,3})(?!\d)|D\s*-?\s*day", re.I)
 # 날짜 뒤에는 끝·공백·일·요일·괄호·구두점·'까지'·'마감' 만 온다. '~1.5억'·'~4.5점'·'~2.5%' 같은 소수를 날짜로 읽지 않게
 _TILDE_RE = re.compile(r"[~∼〜]\s*(?:(20\d{2})\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?=$|[\s일월화수목금토.,)\]}·/(~까마])")
+# '12월 20일까지', '2026.12.20(금) 마감', '12/20 마감'
+_UNTIL_RE = re.compile(
+    r"(?:(20\d{2})\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?"
+    r"(?:\s*\([월화수목금토일]\))?(?:\s*\d{1,2}:\d{2})?\s*(?:까지|마감)")
+# '마감: 2026.12.20', '신청마감 : 12/20', '기한: 12월 20일'
+_LABEL_DATE_RE = re.compile(
+    r"(?:마감|기한|접수종료|신청종료)\s*[:：]?\s*(?:(20\d{2})\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?=$|[\s일월화수목금토.,)\]}·/(~까마])")
+_DL_CUE_RE = re.compile(r"마감|접수|신청|모집|제출|기한|기간|응모|출원|원서|지원|deadline|due|apply|until|締切|出願|受付", re.I)
+_DL_STRONG_RE = re.compile(r"마감|기한|까지|deadline|due|締切", re.I)
+_DL_NON_APPLY_RE = re.compile(r"발표|합격|행사일|개최일|교육기간|활동기간|근무기간|연수기간|시험일")
+_DL_APPLY_RE = re.compile(r"마감|접수|신청|모집|제출|기한|응모|출원|원서|deadline|due|締切|出願|受付", re.I)
 
 
 def _ymd(y: int, m: int, d: int):
@@ -95,23 +106,53 @@ def _near_year(m: int, d: int, base, nearest: bool = False) -> str:
     return dt.isoformat()
 
 
+def _resolve_ymd(y: str | None, mo: str, d: str, base, nearest: bool) -> str:
+    if y:
+        dt = _ymd(int(y), int(mo), int(d))
+        return dt.isoformat() if dt else ""
+    return _near_year(int(mo), int(d), base, nearest)
+
+
 def parse_deadline(text: str, base=None, dday: bool = True, nearest: bool = False) -> str:
-    """목록 칸·제목의 마감 표시에서 마감일(YYYY-MM-DD)을 뽑는다. 못 찾으면 ''.
-    'D-8'·'D-day'(base=확인한 날 기준), '접수 10.19~10.30'·'(~11/20)'·'(~2026.7.10)'(물결표 뒤 마지막 날짜)."""
+    """목록 칸·제목·본문 줄의 마감 표시에서 마감일(YYYY-MM-DD)을 뽑는다. 못 찾으면 ''.
+    'D-8'·'D-day'(base=확인한 날 기준), '접수 10.19~10.30'·'(~11/20)'·'12월 20일까지'·'마감: 2026.12.20'."""
     from datetime import date as _date, timedelta as _td
     base = base or _date.today()
     t = text or ""
     m = _DDAY_RE.search(t) if dday else None   # 제목에는 D-n 을 쓰지 않는다('D-30 이벤트' 같은 오인)
     if m:
         return (base + _td(days=int(m.group(1) or 0))).isoformat()
-    hits = list(_TILDE_RE.finditer(t))
-    if not hits:
-        return ""
-    y, mo, d = hits[-1].groups()
-    if y:
-        dt = _ymd(int(y), int(mo), int(d))
-        return dt.isoformat() if dt else ""
-    return _near_year(int(mo), int(d), base, nearest)
+    for pat in (_TILDE_RE, _UNTIL_RE, _LABEL_DATE_RE):
+        hits = list(pat.finditer(t))
+        if hits:
+            y, mo, d = hits[-1].groups()
+            out = _resolve_ymd(y, mo, d, base, nearest)
+            if out:
+                return out
+    return ""
+
+
+def parse_deadline_from_lines(lines: list[str], base=None) -> str:
+    """본문 발췌·요약 줄에서 신청·접수 마감일(YYYY-MM-DD)을 뽑는다. 오탐 방지를 위해 마감·접수 단어가 있는 줄만 본다."""
+    from datetime import date as _date
+    base = base or _date.today()
+    for raw in lines or []:
+        line = clean(str(raw))
+        if not line or not _DL_CUE_RE.search(line):
+            continue
+        if _DL_NON_APPLY_RE.search(line) and not _DL_APPLY_RE.search(line):
+            continue
+        dl = parse_deadline(line, base, dday=False)
+        if not dl and _DL_STRONG_RE.search(line):
+            dl = norm_date(line)
+        if dl:
+            try:
+                dt = datetime.strptime(dl, "%Y-%m-%d").date()
+                if -365 <= (dt - base).days <= 540:
+                    return dl
+            except ValueError:
+                pass
+    return ""
 
 
 def norm_date(text: str) -> str:
@@ -359,13 +400,13 @@ class Store:
             return [dict(r) for r in self.db.execute(sql, (max_tries,)).fetchall()]
 
     def set_summary(self, item_id: int, mode: str, title_ko: str, points: list[str], state: str,
-                    images: list[str] | None = None) -> None:
+                    images: list[str] | None = None, deadline: str = "") -> None:
         with self.lock:
             self.db.execute(
                 "UPDATE items SET summary=?, title_ko=?, sum_mode=?, sum_state=?, sum_error=NULL, sum_at=?,"
-                " images=? WHERE id=?",
+                " images=?, deadline=CASE WHEN COALESCE(deadline,'')='' AND ?<>'' THEN ? ELSE deadline END WHERE id=?",
                 (json.dumps(points, ensure_ascii=False), title_ko or None, mode, state, now_str(),
-                 json.dumps(images or [], ensure_ascii=False), item_id))
+                 json.dumps(images or [], ensure_ascii=False), deadline or "", deadline or "", item_id))
             self.db.commit()
 
     def summary_failed(self, item_id: int, error: str) -> None:
