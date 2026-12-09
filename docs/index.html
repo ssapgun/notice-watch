@@ -867,12 +867,12 @@ body{background-image:none;font-size:16px}
     <button type="button" role="tab" id="tabNotices" aria-selected="false">공지 보기</button>
     <button type="button" role="tab" id="tabCal" aria-selected="false">일정·마감</button>
     <button type="button" role="tab" id="tabStudy" aria-selected="false">대학원·유학</button>
+    <button type="button" role="tab" id="tabReady" aria-selected="false">내 스펙</button>
     <button type="button" role="tab" id="tabKw" aria-selected="false">관심 키워드</button>
     <button type="button" role="tab" id="tabSettings" aria-selected="false">설정</button>
-    <!-- 아래 셋은 상위 탭 안의 소탭(segbar)으로 연다. 주소(#briefing 등)·기존 코드가 그대로 쓰도록 버튼은 남겨 둔다 -->
+    <!-- 아래 둘은 상위 탭('오늘 요약') 안의 소탭(segbar)으로 연다. 주소(#briefing 등)·기존 코드가 그대로 쓰도록 버튼은 남겨 둔다 -->
     <button type="button" role="tab" id="tabBriefing" aria-selected="false" hidden>브리핑</button>
     <button type="button" role="tab" id="tabPlanner" aria-selected="false" hidden>플래너</button>
-    <button type="button" role="tab" id="tabReady" aria-selected="false" hidden>내 스펙</button>
   </nav>
   <div class="segbar" id="segbar" hidden></div>
 
@@ -1026,6 +1026,12 @@ body{background-image:none;font-size:16px}
         <label>토익 점수<input type="number" min="0" max="990" step="5" data-rd="toeic"></label>
         <label class="pwide">수상·활동 메모 (한 줄에 하나)<textarea data-rd="awards" rows="3" maxlength="2000"></textarea></label>
         <div class="pwide"><span>보유 역량·자격</span><div class="rdskills" id="rdSkills"></div></div>
+      </div>
+    </details>
+    <details class="pbox" id="rdPlanBox" open><summary>취득할 자격증 · 해야 할 활동</summary>
+      <div class="pform">
+        <label class="pwide">취득할 자격증 (한 줄에 하나)<textarea data-rd="targetCerts" rows="4" maxlength="2000" placeholder="예: 건축기사 (2027 정기)&#10;JLPT N3&#10;OPIc / 토익스피킹&#10;CAPM"></textarea></label>
+        <label class="pwide">해야 할 활동 (한 줄에 하나)<textarea data-rd="todoActivities" rows="4" maxlength="2000" placeholder="예: 학부연구생 지원&#10;BIM·구조 공모전 참가&#10;수도권 계절학기 학점교류&#10;해외봉사 지원"></textarea></label>
       </div>
     </details>
     <details class="pbox" id="rdCourseBox" open><summary>수강 과목·성적</summary>
@@ -1966,8 +1972,8 @@ async function renderBriefing() {
 }
 
 // ════════ 화면 전환 ════════
-const TAB_PARENT = {briefing: "dash", planner: "dash", ready: "study"};
-const SEGS = {dash: [["dash", "요약"], ["briefing", "아침 브리핑"], ["planner", "플래너"]], study: [["study", "유학 일정"], ["ready", "내 스펙"]]};
+const TAB_PARENT = {briefing: "dash", planner: "dash"};
+const SEGS = {dash: [["dash", "요약"], ["briefing", "아침 브리핑"], ["planner", "플래너"]]};
 function renderSeg(v) {   // 상위 탭 강조와 소탭 줄 (첫 화면에서도 부른다)
   const top = TAB_PARENT[v] || v;
   if (top !== v) $("#tab" + top[0].toUpperCase() + top.slice(1)).setAttribute("aria-selected", "true");
@@ -2388,7 +2394,7 @@ function rdStats(p, sp) {
 function renderReadyForm() {   // readiness.json 을 못 불러와도 기본 스펙 칸은 채운다(빈 칸으로 저장돼 지워지지 않게)
   const sp = rdSpec(), have = new Set(sp.skills || []);
   if (RD && RD.skills) $("#rdSkills").innerHTML = RD.skills.map(s => `<label><input type="checkbox" value="${esc(s.id)}" ${have.has(s.id) ? "checked" : ""}> ${esc(s.label)}</label>`).join("");
-  document.querySelectorAll("#rdForm [data-rd]").forEach(el => { el.value = sp[el.dataset.rd] !== undefined ? sp[el.dataset.rd] : (el.dataset.rd === "scale" ? "4.3" : ""); });
+  document.querySelectorAll("#viewReady [data-rd]").forEach(el => { el.value = sp[el.dataset.rd] !== undefined ? sp[el.dataset.rd] : (el.dataset.rd === "scale" ? "4.3" : ""); });
   if (!Object.keys(sp).length) $("#rdSpecBox").open = true;
 }
 function renderReady() {
@@ -2426,13 +2432,15 @@ function renderReady() {
   const counts = Object.values(res).filter(v => v === "합격" || v === "불합격");
   $("#rdSummary").textContent = counts.length ? `내 지원 기록: 합격 ${counts.filter(v => v === "합격").length} / 결과 나온 ${counts.length}건` : "";
 }
-$("#rdForm").addEventListener("change", () => {
+function saveReadySpec() {
   const sp = {};
-  document.querySelectorAll("#rdForm [data-rd]").forEach(el => { if (el.value !== "") sp[el.dataset.rd] = el.value; });
+  document.querySelectorAll("#viewReady [data-rd]").forEach(el => { if (el.value !== "") sp[el.dataset.rd] = el.value; });
   const skBox = $("#rdSkills");   // 역량 목록이 아직 없으면 기존 역량을 지우지 않는다
   sp.skills = (RD && RD.skills && skBox && skBox.children.length) ? [...skBox.querySelectorAll("input:checked")].map(x => x.value) : (rdSpec().skills || []);
   store.set("rdSpec", sp); keepStorage(); renderReady(); renderCourses();
-});
+}
+$("#rdForm").addEventListener("change", saveReadySpec);
+$("#rdPlanBox").addEventListener("change", saveReadySpec);
 $("#viewReady").addEventListener("click", e => {
   const c = e.target.closest("[data-rc]");
   if (c) { rdCat = c.dataset.rc; renderReady(); return; }
@@ -2742,7 +2750,7 @@ $("#dPlan").addEventListener("change", e => {
 });
 
 // ── 스펙 입력·백업: 기존 '지원 준비도' 탭과 같은 저장 키(rdSpec, rdResults)를 쓴다. 이 브라우저(localStorage)에만 저장한다.
-const DS_KEYS = ["status", "grade", "semesters", "gpa", "scale", "birth", "income", "volunteer", "constMajor", "jobless", "exchange", "sns", "toeic", "awards"];
+const DS_KEYS = ["status", "grade", "semesters", "gpa", "scale", "birth", "income", "volunteer", "constMajor", "jobless", "exchange", "sns", "toeic", "awards", "targetCerts", "todoActivities"];
 const dsYN = k => `<select data-ds="${k}"><option value="">미입력</option><option value="yes">예</option><option value="no">아니오</option></select>`;
 function dashSpecForm() {
   const box = $("#dForm"); if (!box) return;
@@ -2755,6 +2763,8 @@ function dashSpecForm() {
     + `<label>생년월일<input type="date" data-ds="birth"></label>` + num("income", "학자금 지원구간", 'min="0" max="10"') + num("volunteer", "최근 1년 봉사시간", 'min="0"') + num("toeic", "토익 점수", 'min="0" max="990" step="5"')
     + `<label>건설 관련 학과${dsYN("constMajor")}</label><label>미취업${dsYN("jobless")}</label><label>교환학생 파견 예정${dsYN("exchange")}</label><label>SNS 1년 이상 운영${dsYN("sns")}</label>`
     + `<label class="pwide">수상·활동 메모 (한 줄에 하나)<textarea data-ds="awards" rows="3" maxlength="2000"></textarea></label>`
+    + `<label class="pwide">취득할 자격증 (한 줄에 하나)<textarea data-ds="targetCerts" rows="3" maxlength="2000"></textarea></label>`
+    + `<label class="pwide">해야 할 활동 (한 줄에 하나)<textarea data-ds="todoActivities" rows="3" maxlength="2000"></textarea></label>`
     + (R && R.skills ? `<div class="pwide"><span>보유 역량·자격</span><div class="rdskills" id="dSkills">${R.skills.map(s => `<label><input type="checkbox" value="${esc(s.id)}" ${have.has(s.id) ? "checked" : ""}> ${esc(s.label)}</label>`).join("")}</div></div>` : "");
   box.querySelectorAll("[data-ds]").forEach(el => { el.value = sp[el.dataset.ds] !== undefined ? sp[el.dataset.ds] : (el.dataset.ds === "scale" ? "4.3" : ""); });
 }
