@@ -2534,6 +2534,18 @@ sources:
   - 도시
   - 인프라
   - 환경공학
+- name: OpenAlex 새 논문 (모듈러·기초지반·강구조)
+  group: 논문·연구
+  type: openalex
+  enabled: true
+  note: OpenAlex 공개 API(api.openalex.org, 데이터 CC0, robots.txt 전체 허용 2026-12-15 확인). 최근 45일 학술 논문 중 토목·구조공학(subfields/2205)·건축·시공(subfields/2215) 분야·영어·한국어·일본어 논문에서 검색어가 제목·초록에 든 것을 검색어마다 최신 10건. 하루 한 번. 키는 선택(Secret OPENALEX_API_KEY), 이메일은 보내지 않는다. 대학원 지원 연구실의 관심 분야를 따라가는 용도
+  url: https://openalex.org/
+  queries:
+  - '"modular construction"|"off-site construction"|"prefabricated building"|"modular building"'
+  - '"pile foundation"|"deep foundation"|"soil-structure interaction"|"deep excavation"'
+  - '"steel structure"|"steel frame"|"steel-concrete composite"|"concrete-filled steel tube"'
+  days: 45
+  per_query: 10
 topics:
 - name: 채용·취업
   groups:
@@ -2866,6 +2878,7 @@ group_folders:
   - 경희대
   - 국내 대학원
   - 해외
+  - 논문·연구
 - name: 진로·대외활동
   groups:
   - 공모전·대외활동
@@ -2877,6 +2890,24 @@ group_folders:
   - 지원 정책
   - 인턴·일경험
 sub_rules:
+  논문·연구:
+  - name: 모듈러·OSC
+    keywords:
+    - modular
+    - prefabricat
+    - off-site
+    - offsite
+    - precast
+  - name: 기초·지반
+    keywords:
+    - pile
+    - foundation
+    - soil
+    - excavation
+    - geotech
+  - name: 강구조
+    keywords:
+    - steel
   인턴·일경험:
   - name: 체험형·일경험
     keywords:

@@ -29,6 +29,8 @@ jobs:
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       # 정부 혜택(보조금24) 공개 API 인증키 (공공데이터포털). 없으면 그 대상만 오류로 표시하고 나머지는 계속한다
       DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      # OpenAlex 논문 검색 키 (선택). 없어도 하루 무료 사용량 안에서 돈다
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
