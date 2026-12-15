@@ -266,3 +266,51 @@ def crawl_alio(src: dict, session: requests.Session, delay: float) -> list[dict]
             "key": f"alio|{sn}", "tkey": None, "change": body[:1500], "kind": "gov24",
         })
     return out
+
+
+# ================================================================ OpenAlex — 관심 분야 새 논문 (대학원 준비)
+# 공개 API(https://api.openalex.org/works). 키 없이도 되고(하루 무료 사용량이 작다), 있으면 Secret OPENALEX_API_KEY.
+# 데이터는 CC0. 제목·학술지·저자 이름·DOI 링크만 쓴다. 이메일(mailto)은 보내지 않는다(개인정보).
+OA_API = "https://api.openalex.org/works"
+OA_FIELDS = "subfields/2205|subfields/2215"   # 토목·구조공학 | 건축·시공 (OpenAlex 분야 분류)
+OA_DAYS = 45
+
+
+def crawl_openalex(src: dict, session: requests.Session, delay: float) -> list[dict]:
+    if not crawler.robots_allows(OA_API, session):
+        raise PermissionError(f"robots.txt 가 수집을 막고 있다: {OA_API}")
+    from datetime import timedelta
+    since = (date.today() - timedelta(days=int(src.get("days") or OA_DAYS))).isoformat()
+    key = os.environ.get("OPENALEX_API_KEY", "").strip()
+    per = max(1, min(25, int(src.get("per_query") or 10)))
+    out, seen = [], set()
+    for q in src.get("queries") or []:
+        params = {"filter": f"title_and_abstract.search:{q},from_publication_date:{since},type:article,language:en|ko|ja,primary_topic.subfield.id:{src.get('fields') or OA_FIELDS}",
+                  "sort": "publication_date:desc", "per_page": per,
+                  "select": "id,doi,display_name,publication_date,primary_location,authorships,cited_by_count,open_access"}
+        if key:
+            params["api_key"] = key
+        r = session.get(OA_API, params=params, timeout=40)
+        if r.status_code == 429:
+            raise RuntimeError("OpenAlex 하루 무료 사용량을 넘었다. 키(OPENALEX_API_KEY)를 넣거나 queries 를 줄일 것")
+        r.raise_for_status()
+        for w in r.json().get("results") or []:
+            wid = str(w.get("id") or "").rsplit("/", 1)[-1]
+            ttl = crawler.clean(w.get("display_name") or "")
+            if not wid or not ttl or wid in seen:
+                continue
+            seen.add(wid)
+            srcj = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
+            names = [crawler.clean(((a.get("author") or {}).get("display_name")) or "") for a in w.get("authorships") or []]
+            names = [n for n in names if n]
+            body = "\n".join(x for x in (
+                f"학술지: {srcj}" if srcj else "",
+                f"저자: {', '.join(names[:4])}{' 외' if len(names) > 4 else ''}" if names else "",
+                f"인용 {w.get('cited_by_count', 0)}회" + (" · 오픈 액세스(무료로 읽을 수 있음)" if (w.get("open_access") or {}).get("is_oa") else ""),
+                f"검색어: {q}",
+            ) if x)
+            out.append({"title": f"[{srcj[:30]}] {ttl}" if srcj else ttl,
+                        "url": w.get("doi") or str(w.get("id")), "date": str(w.get("publication_date") or "")[:10],
+                        "deadline": "", "key": f"oa|{wid}", "tkey": None, "change": body[:1200], "kind": "gov24"})
+        time.sleep(delay)
+    return out
