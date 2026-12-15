@@ -912,7 +912,7 @@ $("#fStar").addEventListener("change", e => { ui.star = e.target.checked; save()
 $("#pager").addEventListener("click", e => {
   const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return;
   curPage = +b.dataset.p; renderList();
-  $("#list").scrollIntoView({block: "start", behavior: "smooth"});
+  window.scrollTo({top: 0, behavior: "instant"});   // 다음 쪽은 화면 맨 위(헤더)부터
 });
 $("#fHl").addEventListener("change", e => { ui.hl = e.target.checked; save(); loadItems(); });
 let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value.trim(); loadItems(); }, 200); });

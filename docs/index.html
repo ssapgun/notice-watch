@@ -1574,7 +1574,7 @@ $("#pager").addEventListener("click", e => {
   const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return;
   flushGlimpsed();   // 넘긴 쪽에서 본 제목은 읽음
   curPage = +b.dataset.p; renderSummary(); renderItems();   // 순서는 그대로 두고(orderRead), 숫자·표시만 반영한다
-  $("#list").scrollIntoView({block: "start", behavior: "smooth"});
+  window.scrollTo({top: 0, behavior: "instant"});   // 다음 쪽은 화면 맨 위(헤더)부터
 });
 
 // ════════ 지금 확인 (GitHub Actions 실행) ════════
