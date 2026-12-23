@@ -837,6 +837,30 @@ body{background-image:none;font-size:16px}
 .kpi small{display:block;color:var(--pencil);font-size:12.5px}
 .kpi b{font-size:18px;font-weight:800}.kpi .kna{font-size:14px;font-weight:500;color:var(--pencil)}
 .kpi em{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 졸업요건 */
+.gopts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:4px 0 14px}
+.gopts label{display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
+.gopts .gchk{display:flex;gap:6px;align-items:center}
+.gopts select,.gopts input[type=number]{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--grid);border-radius:6px;background:var(--paper);color:var(--ink);min-width:110px}
+.gsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.greq{border:1px solid var(--grid);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.greq .gtop{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}.greq .gtop span{color:var(--ink-2);font-size:13.5px}
+.greq.ok .gtop span{color:var(--st-live)} .greq small{color:var(--pencil);font-size:12.5px}
+.gflags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.gflags span{border:1px solid var(--grid);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--paper)}
+.gflags .ok{border-color:var(--st-live);color:var(--st-live)}
+.grad h4{margin:16px 0 6px;font-size:15.5px}.grad h4 small{font-weight:400;color:var(--pencil);font-size:12.5px}
+.greqlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 14px}
+.greqlist li{font-size:14.5px;padding:3px 0}.greqlist li small{color:var(--pencil);font-size:12.5px}.greqlist li.ok{color:var(--st-live)}
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gcell{border:1px solid var(--grid);border-radius:8px;padding:6px 8px;background:var(--paper);min-height:60px}
+.gcell h5{margin:0 0 4px;font-size:12.5px;color:var(--pencil);font-weight:600}
+.gchip{display:inline-block;border:1px solid var(--grid);border-radius:6px;padding:1px 7px;margin:2px 2px 0 0;font-size:12.5px;cursor:default}
+.gchip.done{background:var(--st-live-bg);border-color:var(--st-live);color:var(--st-live)}
+.gchip.open{background:var(--paper);border-color:var(--khu);color:var(--khu)}
+.gchip.lock{color:var(--pencil);border-style:dashed}
+@media (max-width:640px){.ggrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -873,6 +897,7 @@ body{background-image:none;font-size:16px}
     <button type="button" role="tab" id="tabBriefing" aria-selected="false" hidden>브리핑</button>
     <button type="button" role="tab" id="tabPlanner" aria-selected="false" hidden>플래너</button>
     <button type="button" role="tab" id="tabReady" aria-selected="false" hidden>내 스펙</button>
+    <button type="button" role="tab" id="tabGrad" aria-selected="false" hidden>졸업요건</button>
   </nav>
   <div class="segbar" id="segbar" hidden></div>
 
@@ -1051,6 +1076,12 @@ body{background-image:none;font-size:16px}
     <p class="pmeta">독일·일본·미국 대학원 입시와 장학의 출원 시기. 공식 페이지에 적힌 날짜만 넣었고, 근거와 확인일은 아래 카드에 있다. 지원하기 전에는 반드시 공식 페이지에서 다시 확인할 것.</p>
     <div class="calfilter" id="studyFilter"></div>
     <div id="studyBody"></div>
+  </section>
+
+  <section id="viewGrad" class="manage grad" hidden>
+    <p class="pmeta">건축공학과 2025학년도 교육과정 기준으로, '내 스펙'에 넣은 수강 과목을 졸업요건과 맞춰 본다. 과목 목록은 이 브라우저에만 있고 계산도 여기서만 한다. 공식 판정은 학교 졸업사정이 한다.</p>
+    <div class="gopts" id="gradOpts"></div>
+    <div id="gradBody"><p class="dempty">불러오는 중</p></div>
   </section>
 
   <section id="viewSettings" class="manage" hidden>
@@ -1960,8 +1991,8 @@ async function renderBriefing() {
 }
 
 // ════════ 화면 전환 ════════
-const TAB_PARENT = {briefing: "dash", planner: "dash", ready: "study"};
-const SEGS = {dash: [["dash", "요약"], ["briefing", "아침 브리핑"], ["planner", "플래너"]], study: [["study", "유학 일정"], ["ready", "내 스펙"]]};
+const TAB_PARENT = {briefing: "dash", planner: "dash", ready: "study", grad: "study"};
+const SEGS = {dash: [["dash", "요약"], ["briefing", "아침 브리핑"], ["planner", "플래너"]], study: [["study", "유학 일정"], ["ready", "내 스펙"], ["grad", "졸업요건"]]};
 function renderSeg(v) {   // 상위 탭 강조와 소탭 줄 (첫 화면에서도 부른다)
   const top = TAB_PARENT[v] || v;
   if (top !== v) $("#tab" + top[0].toUpperCase() + top.slice(1)).setAttribute("aria-selected", "true");
@@ -1972,7 +2003,7 @@ function renderSeg(v) {   // 상위 탭 강조와 소탭 줄 (첫 화면에서�
 function showView(v) {
   if (v === "manage") v = "settings";   // 감시 대상 관리는 연결 설정 화면 아래에 있다
   $("#viewManage").hidden = v !== "settings";
-  ["dash", "notices", "cal", "briefing", "planner", "ready", "study", "kw", "settings"].forEach(n => {
+  ["dash", "notices", "cal", "briefing", "planner", "ready", "grad", "study", "kw", "settings"].forEach(n => {
     $("#tab" + n[0].toUpperCase() + n.slice(1)).setAttribute("aria-selected", v === n);
     $("#view" + n[0].toUpperCase() + n.slice(1)).hidden = v !== n;
   });
@@ -1986,6 +2017,7 @@ function showView(v) {
   if (v === "briefing") renderBriefing();
   if (v === "planner") loadPlanner();
   if (v === "ready") loadReady();
+  if (v === "grad") loadGrad();
   if (v === "study") loadStudy();
   if (v === "settings") { $("#repoInput").value = gh.repo; $("#branchInput").value = gh.branch; $("#tokenInput").value = gh.token ? "••••••••" : ""; if (DATA) renderManage(); }
 }
@@ -2723,6 +2755,89 @@ function renderDash() {
 
 }
 
+// ════════ 졸업요건 (docs/curriculum_ae.json + 내 스펙 수강 과목 rdCourses) ════════
+let CUR = null, curErr = "";
+const gradOpt = () => Object.assign({mode: "single", transfer: null, english: "", sw: ""}, store.get("gradOpt", {}));
+const normName = s => String(s || "").replace(/\s+/g, "").replace(/[ⅠⅡⅢ]/g, m => ({"Ⅰ": "1", "Ⅱ": "2", "Ⅲ": "3"})[m]).replace(/([가-힣])I{1,3}$/, (m, a) => a + m.length - 1).replace(/\(.*?\)/g, "").toLowerCase();
+async function loadGrad() {
+  if (!CUR) {
+    try { const r = await fetch("curriculum_ae.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error(r.status); CUR = await r.json(); curErr = ""; }
+    catch (e) { curErr = "교육과정 자료를 불러오지 못했다: " + e.message; }
+  }
+  renderGrad();
+}
+// 내 스펙의 과목을 교육과정 과목과 맞춘다: 이름이 같으면 그 과목, 아니면 내가 적은 이수구분으로 센다
+function gradMatch(list) {
+  const st = courseStats(list), byName = {};
+  CUR.courses.forEach(c => { byName[normName(c.name)] = c; });
+  const earned = list.filter(c => c.transfer || (c.grade && c.grade !== "F" && !st.old(c)));
+  return earned.map(c => {
+    const cur = byName[normName(c.name)];
+    const kind = cur ? cur.kind : (/전공기초/.test(c.kind) ? "전공기초" : /전공필수/.test(c.kind) ? "전공필수" : /전공선택|전선/.test(c.kind) ? "전공선택" : "기타");
+    return {...c, cur, cat: kind};
+  });
+}
+function renderGrad() {
+  const body = $("#gradBody"), optBox = $("#gradOpts");
+  if (!CUR) { body.innerHTML = curErr ? `<p class="msg bad">${esc(curErr)}</p>` : ""; return; }
+  const list = rdCourses(), o = gradOpt();
+  const isTr = o.transfer === null ? list.some(c => c.transfer) : !!o.transfer;
+  const R = CUR.rules, need = R[o.mode === "double" ? "double" : o.mode === "minor" ? "minor" : "single"];
+  optBox.innerHTML = `<label>전공 이수 방식<select data-go2="mode"><option value="single">단일전공</option><option value="double">다전공</option><option value="minor">부전공</option></select></label>
+    <label class="gchk"><input type="checkbox" data-go2="transfer" ${isTr ? "checked" : ""}> 편입생</label>
+    <label>영어강의 전공과목 수<input type="number" min="0" max="20" data-go2="english" value="${esc(o.english)}" placeholder="0"></label>
+    ${isTr ? "" : `<label>SW교양·SW코딩 학점<input type="number" min="0" max="30" data-go2="sw" value="${esc(o.sw)}" placeholder="0"></label>`}`;
+  optBox.querySelector('[data-go2="mode"]').value = o.mode;
+  if (!list.length) { body.innerHTML = `<p class="dempty">'내 스펙'에 수강 과목이 없다. 내 스펙 탭에서 과목을 넣거나 '파일에서 불러오기'로 넣으면 계산된다.</p>`; return; }
+  const m = gradMatch(list), taken = new Set(m.filter(x => x.cur).map(x => x.cur.code));
+  const sum = cat => m.filter(x => x.cat === cat).reduce((a, x) => a + x.credit, 0);
+  const total = m.reduce((a, x) => a + x.credit, 0), trCr = m.filter(x => x.transfer).reduce((a, x) => a + x.credit, 0);
+  const got = {"전공기초": sum("전공기초"), "전공필수": sum("전공필수"), "전공선택": sum("전공선택")};
+  got["전공계"] = got["전공기초"] + got["전공필수"] + got["전공선택"];
+  const bar = (label, g, n, sub) => { const pct = n ? Math.min(100, g / n * 100) : 100, ok = g >= n;
+    return `<div class="greq ${ok ? "ok" : ""}"><div class="gtop"><b>${esc(label)}</b><span>${g} / ${n}학점${ok ? " · 충족" : ` · ${n - g}학점 남음`}</span></div><div class="pbar"><i style="width:${pct}%"></i></div>${sub ? `<small>${sub}</small>` : ""}</div>`; };
+  const engNeed = isTr ? R.english.transfer : R.english.normal, eng = +o.english || 0;
+  const thesisOk = taken.has(R.thesis.code) || taken.has(R.thesis.alt);
+  const reqs = CUR.courses.filter(c => c.kind === "전공필수");
+  // 이수체계도: 학년·학기 칸에 과목. 이수 / 지금 들을 수 있음(선수과목 충족) / 선수과목 남음
+  const preOk = c => (c.prereq || []).every(p => Array.isArray(p) ? p.some(x => taken.has(x)) : taken.has(p));
+  const chip = c => { const st = taken.has(c.code) ? "done" : preOk(c) ? "open" : "lock";
+    const pre = (c.prereq || []).map(p => Array.isArray(p) ? p.map(x => (CUR.courses.find(y => y.code === x) || {}).name).join("·") + " 중 1과목" : (CUR.courses.find(y => y.code === p) || {}).name).join(", ");
+    return `<span class="gchip ${st} k${c.kind.slice(-2)}" title="${esc(c.code)} · ${esc(c.kind)} · ${c.credit}학점${pre ? " · 선수: " + esc(pre) : ""}">${esc(c.name)}</span>`; };
+  const grid = [1, 2, 3, 4].map(y => [1, 2].map(sm => `<div class="gcell"><h5>${y}학년 ${sm}학기</h5>${CUR.courses.filter(c => c.year === y && (c.sem.includes(sm) || (!c.sem.length && sm === 1))).map(chip).join("")}</div>`).join("")).join("");
+  // 다음 학기 추천: 12~6월이면 다음 1학기는 '1학기', 7~11월이면 '2학기'
+  const mon = kstToday().getMonth() + 1, nextSem = (mon >= 7 && mon <= 11) ? 2 : 1;
+  const rec = CUR.courses.filter(c => !taken.has(c.code) && c.sem.includes(nextSem) && preOk(c) && c.credit > 0)
+    .sort((a, b) => ({"전공필수": 0, "전공기초": 1, "전공선택": 2})[a.kind] - ({"전공필수": 0, "전공기초": 1, "전공선택": 2})[b.kind] || a.year - b.year);
+  const other = m.filter(x => x.cat === "기타");
+  body.innerHTML = `
+    <div class="gsum">${bar("총 이수학점", total, R.total, trCr ? `편입 인정 ${trCr}학점 포함` : "")}
+      ${o.mode !== "minor" ? bar("전공기초", got["전공기초"], need["전공기초"]) : ""}
+      ${bar("전공필수", got["전공필수"], need["전공필수"])}${bar("전공선택", got["전공선택"], need["전공선택"])}${bar("전공 합계", got["전공계"], need["전공계"])}</div>
+    <div class="gflags">
+      <span class="${thesisOk ? "ok" : ""}">${thesisOk ? "✓" : "○"} 졸업논문 <small>(건축공학응용설계 이수 시 통과 인정)</small></span>
+      <span class="${eng >= engNeed ? "ok" : ""}">${eng >= engNeed ? "✓" : "○"} 영어강의 전공 ${eng}/${engNeed}과목${isTr ? " <small>(편입생)</small>" : ""}</span>
+      <span class="${isTr || (+o.sw || 0) >= R.sw.credits ? "ok" : ""}">${isTr ? "✓ SW 6학점 <small>(편입생 제외)</small>" : `${(+o.sw || 0) >= R.sw.credits ? "✓" : "○"} SW교양·코딩 ${+o.sw || 0}/${R.sw.credits}학점`}</span>
+    </div>
+    <h4>전공필수 7과목</h4>
+    <ul class="greqlist">${reqs.map(c => `<li class="${taken.has(c.code) ? "ok" : ""}">${taken.has(c.code) ? "✓" : "○"} ${esc(c.name)} <small>${c.year}학년 ${c.sem.join("·")}학기 · ${c.credit}학점</small></li>`).join("")}</ul>
+    <h4>다음 학기(${nextSem}학기)에 들을 수 있는 전공 과목 <small>선수과목을 마친 것만</small></h4>
+    ${rec.length ? `<ul class="greqlist">${rec.slice(0, 12).map(c => `<li>${esc(c.name)} <small>${esc(c.kind)} · ${c.year}학년 · ${c.credit}학점</small></li>`).join("")}</ul>` : `<p class="dempty">남은 과목이 없거나 선수과목이 남아 있다.</p>`}
+    <h4>이수체계도 <small><span class="gchip done">이수</span> <span class="gchip open">들을 수 있음</span> <span class="gchip lock">선수과목 남음</span> · 과목에 마우스를 올리면 선수과목</small></h4>
+    <div class="ggrid">${grid}</div>
+    <h4>전공능력별 이수</h4>
+    <ul class="greqlist">${CUR.competencies.map(c => { const n = c.courses.filter(x => taken.has(x)).length; return `<li class="${n === c.courses.length ? "ok" : ""}">${esc(c.name)} <small>${n}/${c.courses.length}과목</small></li>`; }).join("")}</ul>
+    ${other.length ? `<p class="dnote">교육과정 전공 과목과 이름이 맞지 않아 '기타'로 센 과목 ${other.length}개(교양 등): ${other.slice(0, 8).map(x => esc(x.name)).join(", ")}${other.length > 8 ? " 외" : ""}. 전공 과목인데 여기 있으면 내 스펙에서 이수구분을 '전공선택' 처럼 적을 것.</p>` : ""}
+    <details class="pbox"><summary>근거 (${esc(CUR.source)})</summary><ul class="greqlist">${[R.english.basis, R.sw.basis, R.thesis.basis, R.transfer, R.grad_course, R.other_major].map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>`;
+}
+$("#gradOpts").addEventListener("change", e => {
+  const el = e.target.closest("[data-go2]"); if (!el) return;
+  const o = gradOpt(), k = el.dataset.go2;
+  o[k] = el.type === "checkbox" ? el.checked : el.value;
+  store.set("gradOpt", o); renderGrad();
+});
+$("#tabGrad").addEventListener("click", () => showView("grad"));
+
 // 대시보드 '오늘 공부' 체크: 플래너 탭과 같은 plSetDone (1.5초 모아 GitHub 에 저장)
 $("#dPlan").addEventListener("change", e => {
   const c = e.target.closest("[data-dpi]"); if (!c) return;
@@ -3007,7 +3122,7 @@ syncPills(); if (ui.lkOpen) { $("#lstrip").hidden = false; $("#lkToggle").setAtt
 // 주소의 #탭이름 으로 바로 열기. 뒤로 가기(hashchange)에도 따른다
 function applyHash() {
   const h = location.hash.slice(1);
-  if (["dash", "notices", "cal", "briefing", "planner", "ready", "study", "kw", "settings", "manage"].includes(h)) showView(h);
+  if (["dash", "notices", "cal", "briefing", "planner", "ready", "grad", "study", "kw", "settings", "manage"].includes(h)) showView(h);
 }
 applyHash();
 addEventListener("hashchange", applyHash);
