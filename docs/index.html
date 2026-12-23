@@ -861,6 +861,17 @@ body{background-image:none;font-size:16px}
 .gchip.open{background:var(--paper);border-color:var(--khu);color:var(--khu)}
 .gchip.lock{color:var(--pencil);border-style:dashed}
 @media (max-width:640px){.ggrid{grid-template-columns:1fr 1fr}}
+
+/* 탭 순서 */
+nav.views button[draggable=true]{cursor:grab}
+nav.views button.dragging{opacity:.45}
+nav.views button.dropto{box-shadow:inset 3px 0 0 var(--khu)}
+.taborder{list-style:none;margin:0;padding:0;max-width:360px;border:1px solid var(--grid);border-radius:8px;background:var(--paper)}
+.taborder li{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--grid);font-size:15px}
+.taborder li:last-child{border-bottom:0}
+.taborder li span{flex:1}
+.taborder button{font-size:16px;text-decoration:none;padding:0 6px}
+.taborder button:disabled{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
@@ -1085,6 +1096,10 @@ body{background-image:none;font-size:16px}
   </section>
 
   <section id="viewSettings" class="manage" hidden>
+    <h3 style="font-size:16px;margin:0 0 6px">탭 순서</h3>
+    <p class="pmeta" style="margin:0 0 8px">위쪽 탭을 끌어다 놓거나(컴퓨터), 아래 화살표로 순서를 바꾼다. 이 브라우저에만 저장한다.</p>
+    <ul class="taborder" id="tabOrderList"></ul>
+    <p style="margin:6px 0 22px"><button class="btn" type="button" id="tabOrderReset">기본 순서로</button></p>
     <h3 style="font-size:16px;margin:0 0 8px">GitHub 연결</h3>
     <p style="margin:0 0 14px;color:var(--ink-2);font-size:14px;max-width:70ch">보기만 할 때는 필요 없다. '지금 확인'과 감시 대상 수정을 쓰려면 이 저장소 전용 토큰(Fine-grained token)을 넣는다. 토큰은 이 기기의 브라우저에만 저장되고 GitHub 외의 곳으로 보내지 않는다. 공용 PC에서는 넣지 말 것.</p>
     <div class="fgrid" style="max-width:720px">
@@ -2048,6 +2063,39 @@ $("#themeBtn").addEventListener("click", () => {
   store.set("theme", dark ? "light" : "dark"); applyTheme();
 });
 applyTheme();
+
+// 위쪽 탭 순서: 끌어다 놓기(컴퓨터) 또는 설정 탭의 ↑↓. localStorage tabOrder (소탭용 숨은 버튼은 그대로 맨 뒤)
+const TOP_TABS = ["tabDash", "tabNotices", "tabCal", "tabStudy", "tabKw", "tabSettings"];
+const tabOrder = () => { const o = store.get("tabOrder", []).filter(id => TOP_TABS.includes(id)); return [...o, ...TOP_TABS.filter(id => !o.includes(id))]; };
+function applyTabOrder() {
+  const nav = document.querySelector("nav.views"), firstHidden = nav.querySelector("button[hidden]");
+  tabOrder().forEach(id => nav.insertBefore($("#" + id), firstHidden));
+  const box = $("#tabOrderList"), ord = tabOrder();
+  if (box) box.innerHTML = ord.map((id, i) => `<li><span>${esc($("#" + id).textContent)}</span><button class="linkbtn" type="button" data-tmove="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="위로">↑</button><button class="linkbtn" type="button" data-tmove="${i}" data-d="1" ${i < ord.length - 1 ? "" : "disabled"} aria-label="아래로">↓</button></li>`).join("");
+}
+function saveTabOrder(ord) { store.set("tabOrder", ord); applyTabOrder(); }
+$("#tabOrderList").addEventListener("click", e => {
+  const b = e.target.closest("[data-tmove]"); if (!b) return;
+  const ord = tabOrder(), i = +b.dataset.tmove, j = i + +b.dataset.d;
+  if (j < 0 || j >= ord.length) return;
+  [ord[i], ord[j]] = [ord[j], ord[i]]; saveTabOrder(ord);
+});
+$("#tabOrderReset").addEventListener("click", () => { store.del("tabOrder"); applyTabOrder(); });
+let dragTab = null;
+TOP_TABS.forEach(id => {
+  const el = $("#" + id); el.draggable = true;
+  el.addEventListener("dragstart", e => { dragTab = id; el.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", id); } catch (err) {} });
+  el.addEventListener("dragend", () => { dragTab = null; document.querySelectorAll("nav.views .dragging, nav.views .dropto").forEach(x => x.classList.remove("dragging", "dropto")); });
+  el.addEventListener("dragover", e => { if (dragTab && dragTab !== id) { e.preventDefault(); el.classList.add("dropto"); } });
+  el.addEventListener("dragleave", () => el.classList.remove("dropto"));
+  el.addEventListener("drop", e => {
+    e.preventDefault(); el.classList.remove("dropto"); if (!dragTab || dragTab === id) return;
+    const ord = tabOrder().filter(x => x !== dragTab), at = ord.indexOf(id);
+    const r = el.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+    ord.splice(after ? at + 1 : at, 0, dragTab); saveTabOrder(ord);
+  });
+});
+applyTabOrder();
 renderSeg("dash");   // 첫 화면(오늘 요약)의 소탭 줄. 주소에 #탭이 있으면 applyHash 가 다시 그린다
 // 공지 보기 필터 칩: 왼쪽 체크박스(fUnread 등)를 그대로 켜고 끈다. '마감 전' = 마감 지난 글 숨기기
 function syncPills() { document.querySelectorAll("#pills [data-f]").forEach(b => b.setAttribute("aria-pressed", $("#" + b.dataset.f).checked)); }
