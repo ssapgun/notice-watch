@@ -10,7 +10,7 @@ trigger: always_on
 ## 지금 열린 PR (이 파일을 고치기 전에 GitHub 'Pull requests' 와 맞춰 볼 것)
 | PR | 브랜치 | 건드리는 파일 | 비고 |
 |---|---|---|---|
-| #54 | `claude/confident-euler-htxgjo` | `docs/khu/`(새 폴더), AGENTS.md | 공개 전에 교표 사용 허락을 커뮤니케이션센터에 확인할 것 |
+| #54 | `claude/confident-euler-htxgjo` | `khu.py`·`khu/`·`KHU 실행.bat`(새 파일), AGENTS.md, README.md | KHU INSIDE: 내 PC 전용 |
 
 - 같은 파일을 고치는 PR 이 열려 있으면 그게 병합된 뒤에 시작한다(`.agents/rules/workflow.md` 1-2).
 
@@ -24,6 +24,7 @@ trigger: always_on
 - **미니PC 상시 대시보드(벽걸이 모드·식단/운동 탭)**: 2027년 자취 때 다시 이야기하기로 미뤘다. 식단·운동 같은 건강 정보는 공개 저장소에 올리지 않는다.
 - **자취방·집세 관련 API**(전월세 실거래가·LH 임대): 필요 없다고 했다.
 - **한국장학재단·KFAS·건설근로자공제회 자동 확인**: 시간 초과 또는 robots.txt 금지 → 바로가기만.
+- **KHU INSIDE 웹 공개**: 내 PC 에서만 연다(2026-12-23). `docs/` 에 넣지 않는다.
 
 ## 알려진 문제
 - **내 PC 동기화(web_skip) 11/8 이후 없음**: 집 노트북에 `local_sync_register.ps1` 등록을 아직 안 했다. 대한토목학회·건설기술교육원·DAAD 등 6곳이 상태표에서 경고로 뜬다.

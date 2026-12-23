@@ -1,5 +1,5 @@
 "use strict";
-// 경희대 학생용 비공식 페이지. ../data/data.json 의 '경희대' 분류 공지와 ../curriculum_ae.json 만 읽는다.
+// 경희대 학생용 비공식 페이지. khu.py 가 주는 data.json 의 '경희대' 분류 공지와 curriculum_ae.json 만 읽는다.
 // 저장·관심·체크 기록은 이 브라우저(localStorage, khu. 로 시작하는 키)에만 둔다.
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -94,12 +94,7 @@ function noticeList() {
 }
 
 // ── 졸업요건
-const taken = () => {
-  const v = store.get("taken", null); if (v) return new Set(v);
-  // 처음 한 번은 대시보드 '내 스펙' 수강 과목(같은 브라우저)에서 이름이 같은 전공 과목을 가져온다
-  try { const n = s => String(s).replace(/\s|\(.*?\)/g, ""), mine = new Set((JSON.parse(localStorage.getItem("rdCourses")) || []).filter(c => c.transfer || (c.grade && c.grade !== "F")).map(c => n(c.name)));
-    return new Set(CUR.courses.filter(c => mine.has(n(c.name))).map(c => c.code)); } catch { return new Set(); }
-};
+const taken = () => new Set(store.get("taken", []));
 function grad() {
   const o = {mode: "single", etc: "", tr: false, eng: "", sw: "", ...store.get("grad", {})}, T = taken(), R = CUR.rules, N = R[o.mode];
   const sum = k => CUR.courses.filter(c => c.kind === k && T.has(c.code)).reduce((a, c) => a + c.credit, 0);
@@ -211,7 +206,7 @@ const im = new Image(); im.alt = ""; im.onload = () => { const m = $("#mark"); m
 
 (async () => {
   const get = async u => { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw new Error(r.status); return r.json(); };
-  const [a, b] = await Promise.allSettled([get("../data/data.json"), get("../curriculum_ae.json")]);
+  const [a, b] = await Promise.allSettled([get("data.json"), get("curriculum_ae.json")]);
   if (a.status === "rejected") { $("#main").innerHTML = `<p class="empty">공지를 불러오지 못했다. 잠시 뒤 새로고침할 것.</p>`; return; }
   D = a.value; CUR = b.status === "fulfilled" ? b.value : null;
   prepare(); $("#stamp").textContent = `최근 반영 ${D.generated_at.slice(0, 16)}.`; render();
