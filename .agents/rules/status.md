@@ -10,7 +10,7 @@ trigger: always_on
 ## 지금 열린 PR (이 파일을 고치기 전에 GitHub 'Pull requests' 와 맞춰 볼 것)
 | PR | 브랜치 | 건드리는 파일 | 비고 |
 |---|---|---|---|
-| (PR 전) | `claude/confident-euler-htxgjo` | `docs/khu/`(새 폴더), AGENTS.md | 공개 전에 교표 사용 허락을 커뮤니케이션센터에 확인할 것 |
+| #54 | `claude/confident-euler-htxgjo` | `docs/khu/`(새 폴더), AGENTS.md | 공개 전에 교표 사용 허락을 커뮤니케이션센터에 확인할 것 |
 
 - 같은 파일을 고치는 PR 이 열려 있으면 그게 병합된 뒤에 시작한다(`.agents/rules/workflow.md` 1-2).
 
