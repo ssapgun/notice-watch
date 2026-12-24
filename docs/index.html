@@ -528,6 +528,14 @@ body{background:var(--sheet);background-image:none;font:18px/1.65 "Noto Sans KR"
 .plist li.pdone span{text-decoration:line-through;color:var(--pencil)}
 .plist li.empty{padding:14px 2px;border:0;color:var(--ink-2)}
 .plist li.empty b{display:block}
+.plist.rv li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 2px}
+.rvt{flex:1 1 260px;min-width:0}.rvt span{display:block}.rvt small{display:block;color:var(--pencil);font-size:13px}
+.rvs{display:flex;gap:6px;flex:none}
+.plist.rv label.rvc{align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--grid);border-radius:999px;font-size:13px;white-space:nowrap}
+.plist.rv .rvc input{margin:0;width:15px;height:15px}
+.rvc b{font-weight:600}.rvc em{font-style:normal;color:var(--pencil);min-width:34px;text-align:right}
+.rvc.on{border-color:var(--khu);background:rgba(139,26,26,.07)}.rvc.on em{color:var(--ink)}
+@media(max-width:560px){.rvs{width:100%}.plist.rv label.rvc{flex:1;justify-content:center;padding:6px 4px}.rvc em{min-width:0}}
 .ctbl{width:100%;border-collapse:collapse;font-size:15px;margin:2px 0 12px;table-layout:fixed}
 .ctbl th:nth-child(1){width:38%}.ctbl th:nth-child(2){width:18%}.ctbl th:nth-child(3){width:9%}.ctbl th:nth-child(5){width:9%}
 .ctbl th,.ctbl td{text-align:left;padding:5px 8px;border-top:1px solid var(--grid)}
@@ -2593,6 +2601,8 @@ function plRecordToday() {     // 소화율 계산용 오늘 계획량 (아침 �
 }
 const plFindItem = (p, cid, iid) => { const c = p.courses.find(x => x.id === cid); return c && c.items.find(x => x.id === iid); };
 const plSetDone = (cid, iid, val) => plChange(p => { const it = plFindItem(p, cid, iid); if (it) { if (val) it.done = val; else delete it.done; } });
+// 수강(done)·복습 1(r1)·복습 2(r2) 날짜 기록. 체크하면 오늘 날짜, 풀면 지운다
+const plSetStamp = (cid, iid, key, val) => plChange(p => { const it = plFindItem(p, cid, iid); if (it) { if (val) it[key] = val; else delete it[key]; } });
 
 function renderPlanner() {
   if (!PL) return;
@@ -2616,7 +2626,7 @@ function renderPlanner() {
     const left = c.items.filter(it => !it.done).reduce((a, it) => a + Planner.costOf(it, c), 0);
     return `<details class="pcourse" data-cid="${esc(c.id)}" ${open.has(c.id) ? "open" : ""}><summary><b>${esc(c.name)}</b> <small>${done}/${c.items.length}차시 · 남은 ${fmtMin(left)}${c.deadline ? ` · 마감 ${esc(c.deadline)}` : " · 마감 없음"}${lastDay[c.id] ? ` · 예상 완료 ${esc(lastDay[c.id])}` : ""}</small><span class="pbar"><i style="width:${pct}%"></i></span></summary>
       <div class="pedit"><label>마감일 <input type="date" data-pdl="${esc(c.id)}" value="${esc(c.deadline || "")}"></label><label>복습 배율 <input type="number" step="0.1" min="1" max="5" data-pmu="${esc(c.id)}" value="${esc(c.mult || 1)}"></label><button class="linkbtn" type="button" data-pdel="${esc(c.id)}">강의 삭제</button></div>
-      <ul class="plist">${c.items.map(it => li(c.id, it.id, `재생 ${fmtMin(it.min)}`, it.title, Planner.costOf(it, c), !!it.done, false)).join("")}</ul></details>`;
+      <ul class="plist rv">${c.items.map(it => { const md = v => v ? esc(v.slice(5).replace("-", "/")) : "", chip = (k, lab, v) => `<label class="rvc${v ? " on" : ""}"><input type="checkbox" data-pc="${esc(c.id)}" data-pi="${esc(it.id)}" data-pk="${k}" ${v ? "checked" : ""}><b>${lab}</b><em>${v ? md(v) : "—"}</em></label>`; return `<li><div class="rvt"><span>${esc(it.title)}</span><small>재생 ${fmtMin(it.min)}</small></div><div class="rvs">${chip("done", "수강", it.done)}${chip("r1", "복습 1", it.r1)}${chip("r2", "복습 2", it.r2)}</div></li>`; }).join("")}</ul></details>`;
   }).join("") || "<p>강의가 없다.</p>";
   document.querySelectorAll("#planHours input").forEach((inp, i) => { if (document.activeElement !== inp) inp.value = (st.hours[i] || 0) / 60; });
   if (document.activeElement !== $("#planOff")) $("#planOff").value = (st.off || []).join(", ");
@@ -2642,7 +2652,7 @@ $("#planAddBtn").addEventListener("click", () => {
 });
 $("#viewPlanner").addEventListener("change", e => {
   const t = e.target, d = t.dataset;
-  if (d.pi) { plSetDone(d.pc, d.pi, t.checked ? plToday() : ""); return; }
+  if (d.pi) { plSetStamp(d.pc, d.pi, d.pk || "done", t.checked ? plToday() : ""); return; }
   if (d.pdl) { plChange(p => { const c = p.courses.find(x => x.id === d.pdl); if (c) c.deadline = t.value; }); return; }
   if (d.pmu) { const v = Math.max(1, +t.value || 1); plChange(p => { const c = p.courses.find(x => x.id === d.pmu); if (c) c.mult = v; }); return; }
   if (t.closest("#planHours") || t.id === "planOff") {
